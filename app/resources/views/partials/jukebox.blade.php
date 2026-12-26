@@ -15,6 +15,9 @@
     <span class="jukebox-time" id="jukeboxTime"></span>
     <a id="jukeboxSpotify" href="#" target="_blank" rel="noopener" data-track="spotify" aria-label="Escuchar en Spotify" hidden>@include('partials.icon', ['name' => 'spotify'])</a>
     <a id="jukeboxYoutube" href="#" target="_blank" rel="noopener" data-track="youtube" aria-label="Ver en YouTube" hidden>@include('partials.icon', ['name' => 'youtube'])</a>
+    <button type="button" id="jukeboxList" aria-label="Lista de canciones" aria-expanded="false" aria-controls="jukeboxPanel" @disabled($playlist->isEmpty())><svg class="jukebox-list-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h9M4 17.5h9"/><path class="fill" d="M16 11.5v8l6-4z"/></svg></button>
   </div>
+  {{-- what's in the player, by shelf; jukebox.js fills it --}}
+  <div class="jukebox-panel" id="jukeboxPanel" hidden></div>
   <script type="application/json" id="jukeboxTracks">{!! json_encode($playlist->map->toPlayer()->values(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 </aside>

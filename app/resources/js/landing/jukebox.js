@@ -20,6 +20,67 @@ if (box) {
   let waiting = false;                               // it was playing when a voice started
   const voices = new Set();                          // who's talking (or recording) now
 
+  // ── the list: every track in the player, under its shelf's name; pick one and it plays ──
+  const listBtn = $('jukeboxList'), panel = $('jukeboxPanel');
+  const SHELVES = { released: 'Released', upcoming: 'Upcoming…' };
+  const rows = [];
+  for (const [shelf, name] of Object.entries(SHELVES)) {
+    if (!tracks.some((track) => track.shelf === shelf)) continue;
+    const title = document.createElement('h2');
+    title.textContent = name;
+    const list = document.createElement('ul');
+    tracks.forEach((track, k) => {
+      if (track.shelf !== shelf) return;
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      const cover = document.createElement('img');
+      const label = document.createElement('span');
+      const state = document.createElement('i');
+      button.type = 'button';
+      cover.src = track.cover || art.dataset.default;
+      cover.alt = '';
+      cover.loading = 'lazy';
+      label.textContent = track.title === name ? '?' : track.title;   // an upcoming one still without a name
+      button.append(cover, label, state);
+      button.addEventListener('click', () => {
+        if (k === at && audio.src) {                 // the one that's on: pause it, or go on
+          if (audio.paused) play(); else { waiting = false; audio.pause(); }
+          return;
+        }
+        load(k);
+        play();
+      });
+      row.append(button);
+      for (const [id, url] of [['jukeboxSpotify', track.spotify], ['jukeboxYoutube', track.youtube]]) {
+        if (!url) continue;
+        const link = $(id).cloneNode(true);
+        link.removeAttribute('id');
+        link.hidden = false;
+        link.href = url;
+        row.append(link);
+      }
+      list.append(row);
+      rows[k] = row;
+    });
+    panel.append(title, list);
+  }
+
+  function toggleList(open) {
+    panel.hidden = !open;
+    listBtn.setAttribute('aria-expanded', String(open));
+    if (open) rows[at]?.scrollIntoView({ block: 'nearest' });
+  }
+  listBtn.addEventListener('click', () => toggleList(panel.hidden));
+  document.addEventListener('click', (e) => { if (!panel.hidden && !box.contains(e.target)) toggleList(false); });
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    e.preventDefault();                              // only the list closes, not the screen it's on
+    toggleList(false);
+    listBtn.focus();
+  });
+  // scrolling the list, or moving in it with the keys, never turns the brick
+  for (const type of ['wheel', 'keydown']) panel.addEventListener(type, (e) => { if (e.key !== 'Escape') e.stopPropagation(); }, { passive: true });
+
   const tell = () => document.dispatchEvent(new CustomEvent('diemv:jukebox', { detail: { shelf: tracks[at]?.shelf ?? null, playing: !audio.paused } }));
 
   function show(k) {
@@ -32,6 +93,7 @@ if (box) {
       $(id).hidden = !url;
       if (url) $(id).href = url;
     }
+    rows.forEach((row, n) => { row.classList.toggle('is-current', n === at); row.firstChild.toggleAttribute('aria-current', n === at); });
     seek.value = 0;
     seek.style.setProperty('--done', '0%');
     time.textContent = '';
@@ -77,6 +139,8 @@ if (box) {
   });
   seek.addEventListener('input', () => { seeking = true; seek.style.setProperty('--done', `${seek.value / 10}%`); });
   seek.addEventListener('change', () => { if (Number.isFinite(audio.duration)) audio.currentTime = (seek.value / 1000) * audio.duration; seeking = false; });
+
+  if (tracks.length) show(0);
 
   // a hole of the brick: its first track; the same hole again pauses it
   document.addEventListener('diemv:shelf', (e) => {

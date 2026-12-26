@@ -37,6 +37,30 @@
 .jukebox-time { font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: .8; white-space: nowrap; }
 .jukebox :focus-visible, .bag:focus-visible { outline: 3px solid var(--gris); outline-offset: 2px; }
 
+/* the list: what's in the player. It opens up from the bar (down from it on a phone's Música, where the bar is higher) */
+.jukebox-list-icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.jukebox .jukebox-list-icon { width: 23px; height: 23px; fill: none; }
+.jukebox-list-icon .fill { fill: currentColor; stroke: none; }
+.jukebox button[aria-expanded="true"] { color: var(--naranja); }
+.jukebox-panel { position: absolute; right: calc(var(--pad) + 8px); bottom: calc(100% + 10px); width: min(380px, calc(100vw - 2 * var(--pad))); max-height: min(56vh, 440px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 10px 10px; background: #333; box-shadow: 0 6px 30px rgba(20, 20, 20, .4); }
+.jukebox-panel[hidden] { display: none; }
+.jukebox-panel h2 { padding: 0 10px 8px; font-size: 13px; font-weight: 400; opacity: .72; }
+.jukebox-panel ul + h2 { margin-top: 16px; }
+.jukebox-panel ul { list-style: none; margin: 0; padding: 0; }
+.jukebox-panel li { display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 10px; transition: background .2s; }
+.jukebox-panel li:hover, .jukebox-panel .is-current { background: rgba(236, 236, 236, .08); }
+.jukebox .jukebox-panel button { flex: 1; min-width: 0; width: auto; height: auto; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 0; text-align: left; }
+.jukebox-panel img { flex: none; width: 40px; height: 40px; object-fit: contain; background: var(--gris-oscuro); }
+.jukebox-panel button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.jukebox-panel .is-current button { color: var(--naranja); }
+.jukebox-panel a { flex: none; display: grid; color: inherit; }
+.jukebox-panel a:hover { color: var(--naranja); }
+.jukebox-panel .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.jukebox-panel .icon .fill { fill: currentColor; stroke: none; }
+/* three little bars beside the song that's on */
+.jukebox-panel button i { display: none; flex: none; width: 16px; height: 14px; background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px); }
+.jukebox-panel .is-current button i { display: block; }
+
 /* the line along the top of the bar: how far the song is; drag it */
 .jukebox-seek { position: absolute; left: 0; right: 0; top: -8px; width: 100%; }
 .jukebox-seek, .beat input {
@@ -59,10 +83,14 @@
 @media (max-width: 819px) {
   .jukebox { gap: 8px; padding: 0 var(--pad); }
   .jukebox { grid-template-columns: 1fr auto auto; }
-  .jukebox-time { display: none; }
+  .jukebox-time, .jukebox-side > a { display: none; }   /* the links are in the list */
+  .jukebox-panel { right: var(--pad); }
   .jukebox-controls { gap: 0; }
   .bag { right: var(--pad); bottom: calc(var(--bar) + 14px); }
   .bag-circle { width: 54px; height: 54px; }
   .bag .bolsa { width: 36px; height: 36px; }
+}
+@media (max-aspect-ratio: 4/5) {
+  body.is-top > .jukebox .jukebox-panel { bottom: auto; top: calc(100% + 10px); }
 }
 @media (prefers-reduced-motion: reduce) { .jukebox, .bag, .bag * { transition: none; } }

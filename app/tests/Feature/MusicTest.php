@@ -32,7 +32,7 @@ it('never lets the name of an upcoming track reach the page until the team revea
 
 it('shows the player on every page but the beats, without starting it', function () {
     foreach (['home', 'about', 'bottega'] as $page) {
-        $this->get(route($page))->assertOk()->assertSee('id="jukebox"', escape: false)->assertDontSee('autoplay');
+        $this->get(route($page))->assertOk()->assertSee('id="jukebox"', escape: false)->assertSee('aria-label="Lista de canciones"', escape: false)->assertDontSee('autoplay');
     }
     $this->get(route('beats'))->assertOk()->assertDontSee('id="jukebox"', escape: false);
 });
