@@ -49,9 +49,8 @@ body:has(.jukebox) { padding-bottom: calc(var(--bar) + 24px); }
 
 .beats { display: grid; justify-items: center; text-align: center; }
 .candado { width: min(300px, 62vw); height: auto; overflow: visible; margin-bottom: 26px; }
-.candado-arco { transform-origin: 224px 158px; }
-.candado.is-open { width: min(170px, 40vw); }
-.candado.is-open .candado-arco { transform: translateY(-34px) rotate(14deg); animation: abrir .7s cubic-bezier(.22, 1, .36, 1) .15s backwards; }
+.candado.is-open { width: min(190px, 44vw); margin-top: 34px; }   /* room for the raised ring */
+.candado.is-open .candado-arco { transform: translateY(-52px); animation: abrir .7s cubic-bezier(.22, 1, .36, 1) .15s backwards; }
 @keyframes abrir { from { transform: none; } }
 .beats-lock { display: grid; justify-items: center; gap: 14px; }
 .beats-lock label { font-size: 19px; }
