@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\City;
 use App\Models\Fan;
 use App\Models\Photo;
 use App\Models\Release;
@@ -85,11 +86,16 @@ it('stands five talking heads of two bricks around the messages, in place of the
 });
 
 it('shows the cities that have joined without saying when', function () {
-    Fan::factory()->create(['city_name' => 'Quito', 'created_at' => now()->subDay()]);
-    Fan::factory()->count(2)->create(['city_name' => 'Cuenca']);
+    [$quito, $cuenca] = [City::factory()->create(['name' => 'Quito']), City::factory()->create(['name' => 'Cuenca'])];
+    Fan::factory()->create(['city_id' => $quito->id, 'city_name' => 'Quito', 'created_at' => now()->subDay()]);
+    Fan::factory()->count(2)->create(['city_id' => $cuenca->id, 'city_name' => 'Cuenca']);
 
     $this->get(route('home'))->assertSee('Ciudades que se han unido')->assertDontSee('se sumó');
-    $this->getJson(route('api.world'))->assertJsonPath('cities', ['Cuenca', 'Quito'])->assertJsonMissingPath('recent');
+    // whole places, so clicking one picks it like the search does
+    $this->getJson(route('api.world'))
+        ->assertJsonPath('cities.*.name', ['Cuenca', 'Quito'])
+        ->assertJsonPath('cities.0', $cuenca->toPlace())
+        ->assertJsonMissingPath('recent');
 });
 
 it('asks for the email in the order the team wants: email, message, «acepto», button', function () {

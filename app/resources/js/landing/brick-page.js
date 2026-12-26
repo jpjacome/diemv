@@ -511,7 +511,7 @@ addEventListener('wheel', (e) => {
 // Sideways on the globe turns the globe, not the brick.
 let touch = null;
 stage.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1 || typing(e.target) || e.target.closest('#cityResults, .panel')) { touch = null; return; }
+  if (e.touches.length !== 1 || typing(e.target) || e.target.closest('#cityResults, .panel, #cityNames')) { touch = null; return; }
   const t = e.touches[0];
   touch = {
     x: t.clientX, y: t.clientY,

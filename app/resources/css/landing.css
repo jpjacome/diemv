@@ -235,7 +235,12 @@ body.is-intro :is(.top, .jukebox, .bag) { opacity: var(--intro, 0); }
 .world-cities { margin-top: 12px; padding-top: 16px; border-top: var(--hair); }
 .world-cities h2 { font-weight: 400; color: var(--ink-soft); margin-bottom: 10px; line-height: 1.5; }
 .world-cities ul { list-style: none; max-height: min(34vh, 290px); overflow: hidden; mask-image: linear-gradient(#000 70%, transparent); }
-.world-cities li { font-weight: 700; font-size: 16px; line-height: 1.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.world-cities li { font-size: 16px; line-height: 1.75; }
+.world-cities button { display: block; max-width: 100%; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; transition: color .2s, translate .3s var(--ease); }
+.world-cities button:is(:hover, [aria-current]) { color: var(--naranja); }
+.world-cities button:hover { translate: 4px 0; }
+.world-cities button:focus-visible { outline-offset: -2px; }
+.map.is-selected .world-cities button { pointer-events: none; }
 
 /* «Tú · Quito» follows the visitor's brick */
 .you-tag {
@@ -446,12 +451,14 @@ body.is-ready .world-side { animation-delay: .4s; }
   .city:focus-within { border-color: var(--gris); }
   .city-row .btn { justify-content: space-between; }
   /* at the foot, beside the bag: the numbers, and the cities on one line */
-  .world-side { left: var(--pad); right: calc(var(--pad) + 68px); top: auto; bottom: 18px; translate: none; width: auto; gap: 4px; }
+  .world-side { left: var(--pad); right: calc(var(--pad) + 68px); top: auto; bottom: 10px; translate: none; width: auto; gap: 4px; }
   .world-you, .world-cities h2 { display: none; }
   .world-live { font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
   .world-cities { margin: 0; padding: 0; border: 0; }
-  .world-cities ul { max-height: none; mask-image: linear-gradient(90deg, #000 85%, transparent); white-space: nowrap; }
-  .world-cities li { display: inline; font-size: 13px; }
+  .world-cities ul { max-height: none; mask-image: linear-gradient(90deg, #000 85%, transparent); white-space: nowrap; overflow-x: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
+  .world-cities ul::-webkit-scrollbar { display: none; }
+  .world-cities li { display: inline; font-size: 14px; }
+  .world-cities button { display: inline-block; padding: 7px 0; }
   .world-cities li + li::before { content: " · "; color: var(--naranja); }
   .ask-q { font-size: 20px; }
   .ask-step { gap: 11px; }

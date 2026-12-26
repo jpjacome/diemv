@@ -72,9 +72,13 @@ if (early === null) {
   located.then((loc) => { if (selected < 0 && !placed && loc.lat != null) globe?.flyTo(loc.lat, loc.lng, { duration: 2400 }); });
 }
 
-// ── the cities that have joined, the newest first ────────────────────────
+// ── the cities that have joined, the newest first; pick one and it's like searching it ────────────────────────
 if (stats.cities.length) {
-  $('#cityNames').innerHTML = stats.cities.map((name) => `<li>${esc(name)}</li>`).join('');
+  $('#cityNames').innerHTML = stats.cities.map((p, k) => `<li><button type="button" data-k="${k}" title="${esc(p.sub)}">${esc(p.name)}</button></li>`).join('');
+  $('#cityNames').addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (button) place(stats.cities[button.dataset.k]);
+  });
   $('#worldCities').hidden = false;
 }
 
@@ -289,6 +293,7 @@ function renderCities(q) {
 function place(p) {
   const ci = byIso.get(p.iso2);
   placed = p;
+  document.querySelectorAll('#cityNames button').forEach((b) => b.toggleAttribute('aria-current', stats.cities[b.dataset.k].id === p.id));
   user = { ci, city: p.type === 'city' ? p.name : null, lat: p.lat, lng: p.lng };
   cityInput.value = ''; cityMatches = []; renderCities(''); cityInput.blur();
   closePanel();
@@ -307,6 +312,7 @@ function place(p) {
 
 function resetCity() {
   placed = null;
+  document.querySelectorAll('#cityNames [aria-current]').forEach((b) => b.removeAttribute('aria-current'));
   setTitle(askTitle.dataset.default);
   showStep('city');
   if (globe) globe.zoomTarget = 1;

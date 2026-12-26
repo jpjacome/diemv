@@ -43,6 +43,24 @@ class City extends Model
     }
 
     /**
+     * The city as the page's map takes it, from the search or from the list of cities that have joined.
+     *
+     * @return array{type: string, id: int, name: string, sub: string, iso2: string, lat: float, lng: float}
+     */
+    public function toPlace(): array
+    {
+        return [
+            'type' => 'city',
+            'id' => $this->id,
+            'name' => $this->name,
+            'sub' => $this->countryName(),
+            'iso2' => $this->country_code,
+            'lat' => $this->lat,
+            'lng' => $this->lng,
+        ];
+    }
+
+    /**
      * Lowercase, no accents, single spaces: how names are stored in `search` and how queries are matched.
      */
     public static function fold(string $text): string

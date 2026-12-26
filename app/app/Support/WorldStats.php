@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\City;
 use App\Models\Fan;
 use App\Models\VoiceMessage;
 use Illuminate\Support\Carbon;
@@ -17,11 +18,11 @@ class WorldStats
     private const TTL = 60;
 
     /**
-     * @return array{visits: array<string, int>, total: int, countries: int, cities: list<string>}
+     * @return array{visits: array<string, int>, total: int, countries: int, cities: list<array{type: string, id: int, name: string, sub: string, iso2: string, lat: float, lng: float}>}
      */
     public function summary(): array
     {
-        return Cache::remember('world.summary', self::TTL, function (): array {
+        return Cache::remember('world.summary.v2', self::TTL, function (): array {
             $visits = Fan::query()
                 ->selectRaw('country_code, count(*) as total')
                 ->groupBy('country_code')
@@ -29,13 +30,18 @@ class WorldStats
                 ->map(fn ($total): int => (int) $total)
                 ->all();
 
-            // «Ciudades que se han unido»: the names, the newest first, with no times (meeting 2026-12-21)
-            $cities = Fan::query()->whereNotNull('city_name')
-                ->selectRaw('city_name, max(created_at) as joined_at')
-                ->groupBy('city_name')
+            // «Ciudades que se han unido»: the newest first, with no times (meeting 2026-12-21); whole places, so
+            // the page can pick one as if it came from the search (JPJ 2026-12-26)
+            $latest = Fan::query()->whereNotNull('city_id')
+                ->selectRaw('city_id, max(created_at) as joined_at')
+                ->groupBy('city_id')
                 ->orderByDesc('joined_at')
                 ->limit(24)
-                ->pluck('city_name')
+                ->pluck('city_id');
+            $byId = City::query()->findMany($latest)->keyBy('id');
+            $cities = $latest->map(fn (int $id): ?City => $byId->get($id))->filter()
+                ->map(fn (City $city): array => $city->toPlace())
+                ->values()
                 ->all();
 
             return [

@@ -21,15 +21,7 @@ class CitySearchController extends Controller
         }
 
         $cities = City::query()->matching(mb_substr($term, 0, 60))->limit(6)->get()
-            ->map(fn (City $city): array => [
-                'type' => 'city',
-                'id' => $city->id,
-                'name' => $city->name,
-                'sub' => $city->countryName(),
-                'iso2' => $city->country_code,
-                'lat' => $city->lat,
-                'lng' => $city->lng,
-            ]);
+            ->map(fn (City $city): array => $city->toPlace());
 
         $countries = Countries::matching($term)->take(2)
             ->map(fn (array $country): array => [
