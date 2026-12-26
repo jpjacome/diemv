@@ -1,7 +1,7 @@
 // The homepage is the brick, and you walk round it (JPJ, 2026-12-21; from the /ladrillo experiment of 2026-12-15).
 // The brick is the hero's own (brick.js, same proportions). The sections sit on three of its upright faces, in
 // walking order: a long side (the world: Inicio and the map in one, meeting 2026-12-16; the ranking beside it when
-// it's on), the top (music: the brick tilts up and its three holes are the releases, JPJ 2026-12-21), the other long
+// it's on), the top (music: the brick tilts up and is a speaker, JPJ and the meeting of 2026-12-21), the other long
 // side (about | the footer). Both ends stay empty: the walk stops at the world and at the footer instead of going
 // round, and the top touches every side, so it never crosses a face (JPJ: «it can leave a side, it cannot skip»). «¿Tienes la cura para el desamor?» is not on the brick: it opens
 // on top (messages.js).
@@ -38,6 +38,7 @@ const STOPS = [...document.querySelectorAll('.stop')].map((el) => ({
 })).sort((a, b) => WALK.indexOf(a.id) - WALK.indexOf(b.id));
 const TOP = STOPS.findIndex((stop) => stop.top);
 const discs = [...document.querySelectorAll('.disc')];
+const shelves = [...document.querySelectorAll('.shelf')];
 const capTop = $('.cap-top'), capBottom = $('.cap-bottom');
 const holes = [...capTop.querySelectorAll('i')];
 const navLinks = [...document.querySelectorAll('.nav a')];
@@ -158,29 +159,26 @@ function layout() {
     left: px(L / 2 + (i - 1) * L * HOLE_STEP - HOLE_R), top: px(BW / 2 - HOLE_R),
   }));
 
-  // the top (Música): the whole brick seen from above, standing upright on the left with a margin and the text beside
-  // it (JPJ: «vertically»); on phones lying across the top, the text below
-  let len, w, h, cx, cy;                           // len: the brick's length on screen, px; w × h its box
+  // the top (Música): the whole brick seen from above, in the middle of the screen under its title, standing upright
+  // (JPJ: «vertically»; the whiteboard of 2026-12-21); on phones lying across, small, with the player and the names below
+  const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 64;
+  let len, w, h, cy;                               // len: the brick's length on screen, px; w × h its box
+  const cx = 0;
   if (phone) {
-    len = Math.min(vw * 0.84, (vh * 0.3) * L / BW);
+    len = Math.min(vw * 0.8, (vh * 0.24) * L / BW);
     [w, h] = [len, len * BW / L];
-    cx = 0;
-    cy = -vh / 2 + 84 + h / 2;
+    cy = -vh / 2 + 160 + h / 2;
   } else {
-    // brick + text as one group, centred on the screen (JPJ: too much empty space on the right)
-    const margin = Math.max(40, vw * 0.06);
-    len = Math.min(vh * 0.74, (vw * 0.3) * L / BW);
+    const above = 84 + Math.min(104, Math.max(40, vh * 0.11)) + 18;   // the header and «Música»
+    const below = vh - bar - 28;
+    len = Math.min(below - above, (vw * 0.3) * L / BW);
     [w, h] = [len * BW / L, len];
-    const gap = Math.min(140, Math.max(48, vw * 0.06)), text = Math.min(680, vw * 0.42);
-    const left = Math.max(margin, (vw - (w + gap + text)) / 2);
-    cx = -vw / 2 + left + w / 2;
-    cy = 22;
-    root.setProperty('--top-gap', `${gap}px`);
-    root.setProperty('--top-text', `${text}px`);
+    cy = (above + below) / 2 - vh / 2;
   }
   const dFace = persp * L / len;                   // px per brick unit at the top's plane = persp / distance
   Object.assign(topView, { dist: dFace + BH / 2, x: cx * dFace / persp, y: -cy * dFace / persp, yaw: phone ? 0 : -Math.PI / 2 });
   root.setProperty('--top-brick-right', `${vw / 2 + cx + w / 2}px`);
+  root.setProperty('--top-brick-top', `${vh / 2 + cy - h / 2}px`);
   root.setProperty('--top-brick-bottom', `${vh / 2 + cy + h / 2}px`);
 
   if (gl) {
@@ -253,7 +251,7 @@ function pose(angle, zoom, { pan = 0, up = 0, drop = 0, rx = 0, rz = 0, skin = S
 }
 
 const _hole = new THREE.Vector3();
-/** The releases sit in the holes: where the 3D brick draws them now, in reading order (top to bottom, left to right). */
+/** The speaker's cones sit in the holes: where the 3D brick draws them now, in reading order (top to bottom, left to right). */
 function placeDiscs() {
   if (!discs.length) return;
   const spots = [-1, 0, 1].map((i) => {
@@ -263,9 +261,11 @@ function placeDiscs() {
   }).sort((a, b) => (a.x + a.y) - (b.x + b.y));
   discs.forEach((disc, i) => {
     const spot = spots[i];
-    disc.style.setProperty('--x', `${spot.x.toFixed(1)}px`);
-    disc.style.setProperty('--y', `${spot.y.toFixed(1)}px`);
-    disc.style.setProperty('--r', `${spot.r.toFixed(1)}px`);
+    for (const el of [disc, shelves[i]]) {           // the cone, and its name with the line that joins them
+      el.style.setProperty('--x', `${spot.x.toFixed(1)}px`);
+      el.style.setProperty('--y', `${spot.y.toFixed(1)}px`);
+      el.style.setProperty('--r', `${spot.r.toFixed(1)}px`);
+    }
   });
 }
 
@@ -340,7 +340,7 @@ function go(target, { push = true, then = null } = {}) {
 }
 
 /**
- * To the top or down from it. Up: the brick tilts back until its top looks at you and backs off to the left. Down:
+ * To the top or down from it. Up: the brick tilts back until its top looks at you and backs off to the middle. Down:
  * it turns on the spot (seen from above, like a brick spun on a table) to the side you're going to, then tilts down.
  */
 function tilt(from, to, next, { push, then }) {
@@ -628,7 +628,7 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// ── ① «En vivo» (the world's bottom line): the same numbers the map shows, counting up once the page is in ─────────────────
+// ── ① «En vivo» (beside the world): the same numbers the map shows, counting up once the page is in ─────────────────
 const visitors = Promise.all([summary, located, worldData])
   .then(([stats, loc, world]) => {
     const country = world.countries.find((x) => x.iso2 === loc.iso2);
@@ -665,17 +665,20 @@ if (rankList) {
   });
 }
 
-// ── ⑤ Música on the top: a hole and its line in the list light up together; a click keeps it lit ──────────────
-const discItems = [...document.querySelectorAll('.disc-list [data-disc]')];
-let discPinned = null;
-function lightDisc(n) {
-  for (const el of [...discs, ...discItems]) el.classList.toggle('is-on', el.dataset.disc === n);
+// ── ⑤ Música on the top: a cone and its name are one control. Released and Upcoming… play in the bar at the bottom
+// (jukebox.js); DIEM V Beats goes to its page, where the padlock is ──────────────
+const shelfEls = [...discs, ...shelves];
+const mark = (name, shelf) => shelfEls.forEach((el) => el.classList.toggle(name, el.dataset.shelf === shelf));
+for (const el of shelfEls) {
+  el.addEventListener('pointerenter', () => mark('is-on', el.dataset.shelf));
+  el.addEventListener('pointerleave', () => mark('is-on', null));
+  el.addEventListener('click', (e) => {
+    const link = $('.shelf a');
+    if (el.dataset.shelf === 'beat') {
+      if (!e.target.closest('a')) link.click();
+      return;
+    }
+    document.dispatchEvent(new CustomEvent('diemv:shelf', { detail: { shelf: el.dataset.shelf } }));
+  });
 }
-for (const el of [...discs, ...discItems]) {
-  el.addEventListener('pointerenter', () => lightDisc(el.dataset.disc));
-  el.addEventListener('pointerleave', () => lightDisc(discPinned));
-}
-discs.forEach((disc) => disc.addEventListener('click', () => {
-  discPinned = discPinned === disc.dataset.disc ? null : disc.dataset.disc;
-  lightDisc(discPinned);
-}));
+document.addEventListener('diemv:jukebox', (e) => mark('is-playing', e.detail.playing ? e.detail.shelf : null));

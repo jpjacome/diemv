@@ -6,24 +6,13 @@ use App\Models\Release;
 use App\Models\Setting;
 use App\Models\Sponsor;
 
-it('shows the published music, with «Pronto» for what is not out yet', function () {
-    Release::factory()->create(['title' => 'Primer sencillo', 'released_on' => '2026-10-01']);
-    Release::factory()->ep()->upcoming()->create(['title' => 'Construcción I']);
-    Release::factory()->hidden()->create(['title' => 'Borrador secreto']);
+it('makes the brick a speaker with three holes: Released, Upcoming… and DIEM V Beats, which is a page of its own', function () {
+    Release::factory()->create(['title' => 'Canción publicada']);
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSeeInOrder(['Música', 'Sencillo · 2026', 'Primer sencillo', 'EP · Pronto', 'Construcción I'])
-        ->assertDontSee('Borrador secreto');
-});
-
-it('puts each release in a hole of the brick\'s top: what is out as a record, what is coming as a «?»', function () {
-    Release::factory()->create(['title' => 'Primer sencillo', 'released_on' => '2026-10-01']);
-    Release::factory()->ep()->upcoming()->create(['title' => 'Construcción I']);
-
-    $this->get(route('home'))
-        ->assertSeeInOrder(['<button type="button" tabindex="-1" class="disc" data-disc="0">', 'class="disc disc--coming" data-disc="1">', '<span class="disc-q">?</span>'], escape: false)
-        ->assertSeeInOrder(['Primer sencillo', '<span class="sr-only">Construcción I</span>'], escape: false);
+        ->assertSeeInOrder(['id="musicTitle">Música</h2>', 'class="disc" data-shelf="released"', 'class="disc" data-shelf="upcoming"', 'class="disc" data-shelf="beat"'], escape: false)
+        ->assertSeeInOrder(['>Released</button>', 'disabled>Upcoming…</button>', '<a href="'.route('beats').'">DIEM V Beats</a>'], escape: false);
 });
 
 it('puts the running sponsor on the billboard, not one whose dates are over', function () {
@@ -71,7 +60,7 @@ it('shows the about text and the photos', function () {
     Photo::create(['path' => 'photos/estudio.jpg', 'alt' => 'DIEM V en el estudio']);
 
     $this->get(route('home'))
-        ->assertSee('Sobre DIEM V')
+        ->assertSee('id="aboutTitle">About</h2>', escape: false)
         ->assertSee('alt="DIEM V en el estudio"', escape: false);
 });
 
@@ -95,31 +84,14 @@ it('stands five talking heads of two bricks around the messages, in place of the
         ->and(public_path('images/cabezas/abajo.webp'))->toBeFile();
 });
 
-it('plays Spotify and YouTube in the music pop-up, and links out when the link is not a player', function () {
-    Release::factory()->create([
-        'title' => 'Primer sencillo',
-        'released_on' => '2026-10-01',
-        'spotify_url' => 'https://open.spotify.com/intl-es/track/4uLU6hMCjMI75M1A2tKUQC?si=abc',
-        'youtube_url' => 'https://www.youtube.com/results?search_query=DIEM+V',
-    ]);
+it('shows the cities that have joined without saying when', function () {
+    Fan::factory()->create(['city_name' => 'Quito', 'created_at' => now()->subDay()]);
+    Fan::factory()->count(2)->create(['city_name' => 'Cuenca']);
 
-    $this->get(route('home'))->assertOk()
-        ->assertSee('<dialog class="tune" id="tune"', false)
-        ->assertSee('data-tune="https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC"', false)
-        ->assertSee('href="https://www.youtube.com/results?search_query=DIEM+V"', false)
-        ->assertDontSee('<iframe', false);
+    $this->get(route('home'))->assertSee('Ciudades que se han unido')->assertDontSee('se sumó');
+    $this->getJson(route('api.world'))->assertJsonPath('cities', ['Cuenca', 'Quito'])->assertJsonMissingPath('recent');
 });
 
-it('turns a release link into its player, and nothing else', function (string $field, string $url, ?string $embed) {
-    $release = Release::factory()->make([$field => $url]);
-
-    expect($field === 'spotify_url' ? $release->spotifyEmbedUrl() : $release->youtubeEmbedUrl())->toBe($embed);
-})->with([
-    'a Spotify album' => ['spotify_url', 'https://open.spotify.com/album/1A2GTWGtFfWp7KSQTwWOyo', 'https://open.spotify.com/embed/album/1A2GTWGtFfWp7KSQTwWOyo'],
-    'a Spotify search' => ['spotify_url', 'https://open.spotify.com/search/DIEM%20V', null],
-    'a YouTube video' => ['youtube_url', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'],
-    'a short link' => ['youtube_url', 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'],
-    'a playlist' => ['youtube_url', 'https://www.youtube.com/playlist?list=PL1234abcd', 'https://www.youtube-nocookie.com/embed/videoseries?list=PL1234abcd'],
-    'a channel' => ['youtube_url', 'https://www.youtube.com/@diemv', null],
-    'another site' => ['youtube_url', 'https://example.com/watch?v=dQw4w9WgXcQ', null],
-]);
+it('asks for the email in the order the team wants: email, message, «acepto», button', function () {
+    $this->get(route('home'))->assertSeeInOrder(['id="email"', 'Noticias del show', 'id="consent"', 'Quiero estar ahí'], escape: false);
+});

@@ -6,8 +6,11 @@ use App\Filament\Pages\Texts;
 use App\Filament\Resources\Mailings\Pages\CreateMailing;
 use App\Filament\Resources\Mailings\Pages\ListMailings;
 use App\Filament\Resources\Photos\Pages\ListPhotos;
+use App\Filament\Resources\Products\Pages\CreateProduct;
+use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Releases\Pages\CreateRelease;
 use App\Filament\Resources\Releases\Pages\ListReleases;
+use App\Filament\Resources\SponsorLeads\Pages\ListSponsorLeads;
 use App\Filament\Resources\Sponsors\Pages\ListSponsors;
 use App\Filament\Resources\VoiceMessages\Pages\ListVoiceMessages;
 use App\Filament\Widgets\PlaysAndClicks;
@@ -15,15 +18,19 @@ use App\Mail\CommunityMail;
 use App\Mail\VoiceUsedInShow;
 use App\Models\Fan;
 use App\Models\Mailing;
+use App\Models\Product;
 use App\Models\Release;
 use App\Models\Setting;
 use App\Models\SiteEvent;
 use App\Models\Sponsor;
+use App\Models\SponsorLead;
 use App\Models\User;
 use App\Models\VoiceMessage;
 use App\Support\SiteCopy;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -32,15 +39,58 @@ beforeEach(function () {
 
 it('opens every content page', function (string $page) {
     Livewire::test($page)->assertOk();
-})->with([ListReleases::class, ListPhotos::class, ListSponsors::class, ListMailings::class, Texts::class]);
+})->with([ListReleases::class, ListPhotos::class, ListSponsors::class, ListSponsorLeads::class, ListProducts::class, ListMailings::class, Texts::class]);
 
-it('adds a release to the music section', function () {
+it('uploads a song to the private disk', function () {
+    Storage::fake('local');
+
     Livewire::test(CreateRelease::class)
-        ->fillForm(['title' => 'Construcción I', 'type' => ReleaseType::Ep->value, 'spotify_url' => 'https://open.spotify.com/album/x'])
+        ->fillForm(['title' => 'Canción nueva', 'type' => ReleaseType::Released->value, 'audio_path' => UploadedFile::fake()->create('cancion.mp3', 9000, 'audio/mpeg')])
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(Release::sole())->title->toBe('Construcción I')->type->toBe(ReleaseType::Ep)->is_published->toBeTrue();
+    $track = Release::sole();
+    expect($track)->title->toBe('Canción nueva')->type->toBe(ReleaseType::Released)->is_published->toBeTrue()
+        ->and($track->audio_path)->toStartWith('tracks/');
+    Storage::disk('local')->assertExists($track->audio_path);
+});
+
+it('needs an audio file to add a track', function () {
+    Livewire::test(CreateRelease::class)
+        ->fillForm(['title' => 'Sin audio', 'type' => ReleaseType::Beat->value])
+        ->call('create')
+        ->assertHasFormErrors(['audio_path']);
+});
+
+it('adds a product to the Bottega', function () {
+    Livewire::test(CreateProduct::class)
+        ->fillForm(['name' => 'Camiseta', 'price' => 25, 'description' => 'De algodón.'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Product::sole())->name->toBe('Camiseta')->priceLabel()->toBe('$25');
+});
+
+it('lists who wants to sponsor and marks who got an answer', function () {
+    $lead = SponsorLead::factory()->create();
+
+    Livewire::test(ListSponsorLeads::class)
+        ->assertCanSeeTableRecords([$lead])
+        ->call('updateTableColumnState', 'contacted', (string) $lead->id, true);
+
+    expect($lead->refresh()->contacted_at)->not->toBeNull();
+});
+
+it('takes a password of exactly 5 digits for the beats, and the WhatsApp of the Bottega', function () {
+    Livewire::test(Settings::class)
+        ->fillForm(['beats_password' => '123'])
+        ->call('save')
+        ->assertHasFormErrors(['beats_password'])
+        ->fillForm(['beats_password' => '01234', 'whatsapp_number' => '+593 99 999 9999'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Setting::get('beats_password'))->toBe('01234')->and(Setting::whatsappNumber())->toBe('593999999999');
 });
 
 it('saves only the texts that changed, and a blank one goes back to the original', function () {

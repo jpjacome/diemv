@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A single or an EP in the music section, with its links out.
+ * A track: its mp3, which of the brick's three holes it plays from (`type`), and its links out.
  */
-#[Fillable(['type', 'title', 'cover_path', 'spotify_url', 'youtube_url', 'released_on', 'is_published', 'sort'])]
+#[Fillable(['type', 'title', 'audio_path', 'show_title', 'cover_path', 'spotify_url', 'youtube_url', 'released_on', 'is_published', 'sort'])]
 class Release extends Model
 {
     /** @use HasFactory<ReleaseFactory> */
@@ -29,6 +30,7 @@ class Release extends Model
         return [
             'type' => ReleaseType::class,
             'released_on' => 'date',
+            'show_title' => 'boolean',
             'is_published' => 'boolean',
             'sort' => 'integer',
         ];
@@ -36,7 +38,17 @@ class Release extends Model
 
     protected static function booted(): void
     {
-        static::deleted(fn (Release $release) => $release->cover_path && Storage::disk('public')->delete($release->cover_path));
+        // a replaced mp3 doesn't stay behind
+        static::updated(function (Release $release): void {
+            $old = $release->getOriginal('audio_path');
+            if ($old && $release->wasChanged('audio_path')) {
+                Storage::disk('local')->delete($old);
+            }
+        });
+        static::deleted(function (Release $release): void {
+            Storage::disk('public')->delete(array_filter([$release->cover_path]));
+            Storage::disk('local')->delete(array_filter([$release->audio_path]));
+        });
     }
 
     /**
@@ -50,11 +62,22 @@ class Release extends Model
     }
 
     /**
-     * Not out yet: no date, or a date still to come.
+     * What the player at the bottom plays: Released, then Upcoming. Never the beats, which live behind their password.
+     *
+     * @return Collection<int, Release>
      */
+    public static function playlist(): Collection
+    {
+        return static::query()->forPage()->whereNotNull('audio_path')
+            ->whereIn('type', [ReleaseType::Released, ReleaseType::Upcoming])
+            ->get()
+            ->sortBy(fn (Release $release): int => $release->isUpcoming() ? 1 : 0)
+            ->values();
+    }
+
     public function isUpcoming(): bool
     {
-        return $this->released_on === null || $this->released_on->isFuture();
+        return $this->type === ReleaseType::Upcoming;
     }
 
     public function coverUrl(): ?string
@@ -63,41 +86,39 @@ class Release extends Model
     }
 
     /**
-     * The Spotify player for the link (a track, album, playlist or artist), or null when the link is something else,
-     * like a search.
+     * Where the page plays it from (TrackFileController), or null while it has no mp3.
      */
-    public function spotifyEmbedUrl(): ?string
+    public function audioUrl(): ?string
     {
-        if (! $this->spotify_url || ! preg_match('~^https?://open\.spotify\.com/(?:intl-[a-z-]+/)?(track|album|playlist|artist|episode|show)/([A-Za-z0-9]+)~', $this->spotify_url, $match)) {
-            return null;
-        }
-
-        return "https://open.spotify.com/embed/{$match[1]}/{$match[2]}";
+        return $this->audio_path ? route('tracks.play', $this) : null;
     }
 
     /**
-     * The YouTube player for the link (a video, a short or a playlist), without YouTube's tracking cookies,
-     * or null when the link is something else, like a search or a channel.
+     * What the page may call it: an upcoming track keeps its name to itself until the team reveals it.
      */
-    public function youtubeEmbedUrl(): ?string
+    public function publicTitle(): string
     {
-        $url = (string) $this->youtube_url;
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $path = (string) parse_url($url, PHP_URL_PATH);
-        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        return $this->isUpcoming() && ! $this->show_title ? $this->type->getLabel() : $this->title;
+    }
 
-        if ($host === 'youtu.be') {
-            $video = trim($path, '/');
-        } elseif (in_array($host, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'], true)) {
-            $video = preg_match('~^/(?:shorts|embed|live)/([\w-]+)~', $path, $match) ? $match[1] : ($path === '/watch' ? ($query['v'] ?? null) : null);
+    /**
+     * What the page's player needs to know about a track.
+     *
+     * @return array{id: int, shelf: string, title: string, meta: string, url: string, cover: string|null, spotify: string|null, youtube: string|null}
+     */
+    public function toPlayer(): array
+    {
+        $revealed = ! $this->isUpcoming() || $this->show_title;
 
-            if (! $video && $path === '/playlist' && is_string($query['list'] ?? null) && preg_match('~^[\w-]+$~', $query['list'])) {
-                return 'https://www.youtube-nocookie.com/embed/videoseries?list='.$query['list'];
-            }
-        } else {
-            return null;
-        }
-
-        return is_string($video) && preg_match('~^[\w-]{6,}$~', $video) ? "https://www.youtube-nocookie.com/embed/{$video}" : null;
+        return [
+            'id' => $this->id,
+            'shelf' => $this->type->value,
+            'title' => $this->publicTitle(),
+            'meta' => $revealed && $this->isUpcoming() ? $this->type->getLabel() : 'DIEM V',
+            'url' => $this->audioUrl(),
+            'cover' => $revealed ? $this->coverUrl() : null,
+            'spotify' => $revealed ? $this->spotify_url : null,
+            'youtube' => $revealed ? $this->youtube_url : null,
+        ];
     }
 }

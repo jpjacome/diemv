@@ -17,7 +17,7 @@ class WorldStats
     private const TTL = 60;
 
     /**
-     * @return array{visits: array<string, int>, total: int, countries: int, recent: list<array{place: string, minutes: int}>}
+     * @return array{visits: array<string, int>, total: int, countries: int, cities: list<string>}
      */
     public function summary(): array
     {
@@ -29,18 +29,20 @@ class WorldStats
                 ->map(fn ($total): int => (int) $total)
                 ->all();
 
-            $recent = Fan::query()->latest()->limit(14)->get(['city_name', 'country_code', 'created_at'])
-                ->map(fn (Fan $fan): array => [
-                    'place' => $fan->placeLabel(),
-                    'minutes' => max(1, (int) $fan->created_at->diffInMinutes(now(), true)),
-                ])
+            // «Ciudades que se han unido»: the names, the newest first, with no times (meeting 2026-12-21)
+            $cities = Fan::query()->whereNotNull('city_name')
+                ->selectRaw('city_name, max(created_at) as joined_at')
+                ->groupBy('city_name')
+                ->orderByDesc('joined_at')
+                ->limit(24)
+                ->pluck('city_name')
                 ->all();
 
             return [
                 'visits' => $visits,
                 'total' => array_sum($visits),
                 'countries' => count($visits),
-                'recent' => $recent,
+                'cities' => $cities,
             ];
         });
     }

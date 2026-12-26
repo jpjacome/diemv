@@ -47,7 +47,7 @@ try {
   markLoaded('globe');                                       // the loader can let the brick go in
 }
 
-// the globe fills the room between the line on top and the question below (the biggest thing on the screen).
+// the globe sits in the room between the line on top and the question below.
 // Layout sizes, not screen boxes: the face is inside a 3D transform.
 function fitGlobe() {
   if (!globe) return;
@@ -57,7 +57,8 @@ function fitGlobe() {
   const below = (el) => el.offsetTop + el.offsetHeight;
   const top = Math.max(below($('#worldTop')), phone ? below($('#worldVoice')) : 0);
   const bottom = $('#ask').offsetTop;
-  const size = Math.max(160, Math.min(bottom - top, w - 16)) * 1.24;   // as big as it gets: its rim may pass behind the text
+  // about 70% of what it was on 2026-12-21 (meeting of that day): the words around it have room
+  const size = Math.max(160, Math.min(bottom - top, w - 16)) * (phone ? 0.92 : 1.12);
   const centre = (top + bottom) / 2;
   const frac = size / (w >= h ? h : w);                              // share of the side that limits the camera
   globe.setHome({ desktop: frac, mobile: frac, y: (h / 2 - centre) / h });
@@ -71,11 +72,10 @@ if (early === null) {
   located.then((loc) => { if (selected < 0 && !placed && loc.lat != null) globe?.flyTo(loc.lat, loc.lng, { duration: 2400 }); });
 }
 
-// ── who joined lately ────────────────────────────────────────────────────
-if (stats.recent.length) {
-  const items = stats.recent.map((r) => `<span>${esc(r.place)} se sumó · hace ${r.minutes < 60 ? `${r.minutes} min` : r.minutes < 1440 ? `${Math.round(r.minutes / 60)} h` : `${Math.round(r.minutes / 1440)} d`}</span>`).join('');
-  $('#ticker').innerHTML = items + items;
-  $('#tickerBox').hidden = false;
+// ── the cities that have joined, the newest first ────────────────────────
+if (stats.cities.length) {
+  $('#cityNames').innerHTML = stats.cities.map((name) => `<li>${esc(name)}</li>`).join('');
+  $('#worldCities').hidden = false;
 }
 
 // ── country panel ────────────────────────────────────────────────────────
@@ -256,7 +256,10 @@ globe?.on('frame', ({ user: u }) => {
 const ask = $('#ask');
 const askTitle = $('#askTitle');
 const cityInput = $('#city'), cityList = $('#cityResults');
-const showStep = (name) => ask.querySelectorAll('.ask-step').forEach((el) => { el.hidden = el.dataset.step !== name; });
+const showStep = (name) => {
+  ask.querySelectorAll('.ask-step').forEach((el) => { el.hidden = el.dataset.step !== name; });
+  fitGlobe();                                                // the email step is taller: the world stays above it
+};
 let cityMatches = [], cityActive = -1, searchSeq = 0, searchTimer;
 
 async function searchCities() {

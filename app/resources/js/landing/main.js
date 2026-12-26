@@ -4,4 +4,6 @@ import './brick-page.js';
 import './map.js';
 import './audio.js';
 import './messages.js';
-import './tune.js';
+import './jukebox.js';
+import './bag.js';
+import './sponsor.js';

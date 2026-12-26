@@ -45,7 +45,7 @@ class LandingController extends Controller
             'ranking' => $rankingVisible ? $stats->topCities() : null,
             'rankingCityCount' => $rankingVisible ? $stats->cityCount() : null,
             't' => SiteCopy::all(),
-            'releases' => Release::query()->forPage()->get(),
+            'playlist' => Release::playlist(),
             'photos' => Photo::query()->orderBy('sort')->get(),
             'sponsor' => Sponsor::current(),
             'socials' => Setting::socials(),

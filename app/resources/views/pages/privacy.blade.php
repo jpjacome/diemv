@@ -10,6 +10,7 @@
   <ul>
     <li><b>Tu email</b> y <b>la ciudad o el país</b> que eliges en el mapa.</li>
     <li><b>Tu audio</b>, si nos mandas uno, con su duración y la fecha en que autorizaste el uso de tu voz.</li>
+    <li><b>Tu email</b>, si nos escribes para auspiciar, solo para contestarte.</li>
     <li><b>De dónde llegaste</b> a la página (por ejemplo, TikTok o Instagram), para saber qué publicaciones funcionan.</li>
     <li>Visitas, reproducciones y clics, contados sin saber quién eres: no guardamos tu dirección IP ni usamos rastreadores de terceros.</li>
   </ul>

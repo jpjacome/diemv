@@ -10,10 +10,10 @@
     $line3 = \Illuminate\Support\Str::lcfirst(rtrim($t['hero.line3'], ' .'));
     // the walk round the brick, in order; every turn goes to the next face, never past one
     $stops = array_values(array_filter([
-        ['id' => 'mapa', 'label' => 'El mundo'],
+        ['id' => 'mapa', 'label' => 'Construcción'],
         $hasRanking ? ['id' => 'ranking', 'label' => 'Ranking'] : null,
         ['id' => 'musica', 'label' => 'Música'],
-        ['id' => 'sobre', 'label' => 'Sobre'],
+        ['id' => 'sobre', 'label' => 'About'],
         ['id' => 'pie', 'label' => 'Pie', 'nav' => false],   // the footer: the other half of Sobre's side, not in the menu
     ]));
 @endphp
@@ -65,6 +65,7 @@
         'fans' => route('api.fans.store'),
         'audios' => route('api.audios.store'),
         'events' => route('api.events.store'),
+        'sponsorLeads' => route('api.sponsor-leads.store'),
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 </head>
@@ -103,6 +104,16 @@
               <span class="world-voice-go">{{ $t['audio.record'] }} <span aria-hidden="true">→</span></span>
             </a>
 
+            <!-- the live numbers and the cities that have joined, beside the world (meeting 2026-12-21); on phones, one line at the foot -->
+            <div class="world-side" id="worldSide">
+              <p class="world-live mono" id="heroLive"><i aria-hidden="true"></i><span>En vivo · <b id="heroTotal">—</b> personas en <b id="heroCountries">—</b> países</span></p>
+              <p class="world-you mono">Estás en <b id="heroWhere">…</b></p>
+              <div class="world-cities" id="worldCities" hidden>
+                <h2 class="mono">Ciudades que se han unido</h2>
+                <ul id="cityNames"></ul>
+              </div>
+            </div>
+
             <div class="ask" id="ask">
               <h2 class="ask-title" id="askTitle" aria-live="polite" data-default="{{ $t['map.title'] }}">{{ $t['map.title'] }}</h2>
 
@@ -123,13 +134,12 @@
 
                 <form class="ask-step" data-step="email" id="emailForm" novalidate hidden>
                   <p class="ask-q">{{ $cityQuestion[0] }}@isset($cityQuestion[1])<span data-city>tu ciudad</span>{{ $cityQuestion[1] }}@endisset</p>
+                  <!-- in this order (meeting 2026-12-21): the email, what they get, «acepto», the button -->
+                  <div class="field"><input id="email" name="email" type="email" placeholder="Tu email" autocomplete="email" required aria-label="Tu email" aria-describedby="emailError"></div>
                   <p class="ask-lead">{{ $t['map.promise'] }}</p>
-                  <div class="field">
-                    <input id="email" name="email" type="email" placeholder="Tu email" autocomplete="email" required aria-describedby="emailError">
-                    <button class="btn" type="submit">{{ $t['map.button'] }} <span aria-hidden="true">→</span></button>
-                  </div>
                   <label class="check"><input id="consent" name="consent" type="checkbox" required> <span>{{ $t['map.consent'] }} <a class="link" href="{{ route('privacy') }}" target="_blank">Privacidad</a></span></label>
                   <label class="hp" aria-hidden="true">Sitio web <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+                  <button class="btn" type="submit">{{ $t['map.button'] }} <span aria-hidden="true">→</span></button>
                   <p class="ask-error" id="emailError" role="alert"></p>
                   <button class="ask-back mono" type="button" data-change>← Cambiar ciudad</button>
                 </form>
@@ -140,12 +150,6 @@
                   <button class="ask-back mono" type="button" data-change>← Cambiar ciudad</button>
                 </div>
               </div>
-            </div>
-
-            <!-- the bottom line: live numbers, then who joined lately -->
-            <div class="world-foot">
-              <p class="world-live mono" id="heroLive"><i aria-hidden="true"></i>En vivo · <b id="heroTotal">—</b> personas en <b id="heroCountries">—</b> países<span class="world-you"> · Estás en <b id="heroWhere">…</b></span></p>
-              <div class="ticker" id="tickerBox" aria-hidden="true" hidden><div class="ticker-track" id="ticker"></div></div>
             </div>
 
             <p class="hint mono" aria-hidden="true">Arrastra para girar · Toca un país</p>
@@ -224,6 +228,8 @@
               </p>
             @endif
             <p class="foot-small mono">
+              <a href="{{ route('about') }}">About</a> ·
+              <a href="{{ route('bottega') }}">Bottega</a> ·
               <a href="{{ route('privacy') }}">Privacidad</a> ·
               Datos de ciudades: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) ·
               © {{ now()->year }} DIEM V
@@ -243,88 +249,55 @@
   </div>
 </div>
 <canvas class="brick-gl" id="brickGl" aria-hidden="true"></canvas>
-<!-- ⑤ Música, on the brick's top (JPJ 2026-12-21): after the world the brick tilts up until its top looks straight at
-     you, on the left, and each of its three holes is a release (the single, EP I, EP II). What's out sits in its hole
-     like a record; what's coming is a «?» (meeting 2026-12-16: unrevealed, «en construcción»). Not on a face: the
-     brick turns to it (brick-page.js puts the holes where the 3D brick draws them). -->
-@php
-    $discs = $releases->take(3)->values();
-@endphp
+<!-- ⑤ Música, on the brick's top (JPJ 2026-12-21; whiteboard of the meeting of the same day): after the world the brick
+     tilts up until its top looks straight at you, standing in the middle of the screen. It's a speaker: its three holes
+     are cones that never stop shaking, each with a line to its name on the right. Released and Upcoming… play in the
+     bar at the bottom; DIEM V Beats is a page of its own, behind a padlock. Not on a face: the brick turns to it
+     (brick-page.js puts the cones where the 3D brick draws the holes). -->
 <section class="stop stop-top" id="musica" aria-labelledby="musicTitle">
   <div class="view">
+    <h2 class="music-title" id="musicTitle">{{ $t['music.title'] }}</h2>
     <div class="discs" aria-hidden="true">
-      @foreach ($discs as $release)
-        <button type="button" tabindex="-1" @class(['disc', 'disc--coming' => $release->isUpcoming()]) data-disc="{{ $loop->index }}">
-          @if ($release->isUpcoming())
-            <span class="disc-q">?</span>
-          @elseif ($release->coverUrl())
-            <img src="{{ $release->coverUrl() }}" alt="" loading="lazy">
-          @else
-            <span class="disc-label"></span>
-          @endif
+      @foreach (\App\Enums\ReleaseType::cases() as $shelf)
+        <button type="button" tabindex="-1" class="disc" data-shelf="{{ $shelf->value }}">
+          <span class="cone"></span>
+          @if ($shelf !== \App\Enums\ReleaseType::Released)<span class="disc-q">?</span>@endif
         </button>
       @endforeach
     </div>
-
-    <div class="music">
-        <div class="music-head">
-          <h2 id="musicTitle">{{ $t['music.title'] }}</h2>
-          <p>{{ $t['music.lead'] }}</p>
-          @if ($tickets)
-            <a class="btn-main" href="{{ $tickets['url'] }}" target="_blank" rel="noopener" data-track="tickets">@include('partials.icon', ['name' => 'ticket']) {{ $tickets['label'] }}</a>
+    <ul class="shelves">
+      @foreach (\App\Enums\ReleaseType::cases() as $shelf)
+        <li class="shelf" data-shelf="{{ $shelf->value }}">
+          @if ($shelf === \App\Enums\ReleaseType::Beat)
+            <a href="{{ route('beats') }}">{{ $t['beats.title'] }}</a>
+          @else
+            <button type="button" @disabled(! $playlist->contains('type', $shelf))>{{ $shelf->getLabel() }}</button>
           @endif
-        </div>
-
+        </li>
+      @endforeach
+    </ul>
+    @if ($tickets || $song)
+      <div class="music-extra">
         @if ($song)
-          <a class="song" href="{{ $song }}" target="_blank" rel="noopener" data-track="song">
-            <span class="mono">Ya salió</span>
-            <b>{{ $t['music.song'] }}</b>
-            <span class="song-go" aria-hidden="true">→</span>
-          </a>
+          <a class="song" href="{{ $song }}" target="_blank" rel="noopener" data-track="song"><span class="mono">Ya salió</span><b>{{ $t['music.song'] }}</b></a>
         @endif
-
-      @if ($discs->isNotEmpty())
-        <ol class="disc-list">
-          @foreach ($discs as $release)
-            <li @class(['release', 'release--coming' => $release->isUpcoming()]) data-disc="{{ $loop->index }}">
-              <span class="release-no mono" aria-hidden="true">{{ $loop->iteration }}</span>
-              <div>
-                <p class="release-meta mono">{{ $release->type->getLabel() }} · {{ $release->isUpcoming() ? 'Pronto' : $release->released_on->year }}</p>
-                @if ($release->isUpcoming())
-                  <h3><span aria-hidden="true">?</span><span class="sr-only">{{ $release->title }}</span></h3>
-                @else
-                  <h3>{{ $release->title }}</h3>
-                  @if ($release->spotify_url || $release->youtube_url)
-                    <p class="release-links">
-                      {{-- a player link opens the player in a pop-up (#tune); anything else (a search, a channel) links out --}}
-                      @foreach (['spotify' => ['Spotify', $release->spotify_url, $release->spotifyEmbedUrl()], 'youtube' => ['YouTube', $release->youtube_url, $release->youtubeEmbedUrl()]] as $service => [$name, $url, $embed])
-                        @if ($embed)
-                          <button type="button" data-tune="{{ $embed }}" data-tune-kind="{{ $service }}" data-tune-title="{{ $release->title }} · {{ $name }}" data-track="{{ $service }}">@include('partials.icon', ['name' => $service]) {{ $name }}</button>
-                        @elseif ($url)
-                          <a href="{{ $url }}" target="_blank" rel="noopener" data-track="{{ $service }}">@include('partials.icon', ['name' => $service]) {{ $name }}</a>
-                        @endif
-                      @endforeach
-                    </p>
-                  @endif
-                @endif
-              </div>
-            </li>
-          @endforeach
-        </ol>
-      @endif
-    </div>
+        @if ($tickets)
+          <a class="btn-main" href="{{ $tickets['url'] }}" target="_blank" rel="noopener" data-track="tickets">@include('partials.icon', ['name' => 'ticket']) {{ $tickets['label'] }}</a>
+        @endif
+      </div>
+    @endif
   </div>
 </section>
 
 <header class="top" id="top">
   <!-- the brick, small, is the page's mark; it opens «Sobre DIEM V» (meeting 2026-12-16). The name goes small next to it. -->
-  <a class="logo-brick" href="#sobre" data-go="sobre" aria-label="Sobre DIEM V"><img src="{{ asset('ladrillo.png') }}" alt="" width="46" height="37"></a>
+  <a class="logo-brick" href="#sobre" data-go="sobre" aria-label="About"><img src="{{ asset('ladrillo.png') }}" alt="" width="46" height="37"></a>
   <a class="logo" href="#mapa" data-go="mapa" aria-label="DIEM V · inicio">DIEM V</a>
   <nav class="nav mono" aria-label="Secciones">
     @foreach (array_filter($stops, fn (array $stop): bool => $stop['nav'] ?? true) as $stop)
       <a href="#{{ $stop['id'] }}" data-go="{{ $stop['id'] }}" @if ($loop->first) aria-current="true" @endif>{{ $stop['label'] }}</a>
       @if ($loop->first)
-        <a href="#mensajes" data-cura>Mensajes</a>
+        <a href="#mensajes" data-cura>La cura del desamor</a>
       @endif
     @endforeach
   </nav>
@@ -338,16 +311,6 @@
      on arrival when the team chooses it in «Portada» (meeting 2026-12-16: «no es una sección… es parte de la misma
      acción»; «esta sección desaparece y esto va a aparecer después en el pop up»). The talking heads stand around the
      question (two bricks for a head): grey while silent, the one speaking turns red and its top brick lifts with the voice. The sponsor's billboard bottom left, the socials right. -->
-{{-- one pop-up for every music player: the iframe is only made when someone presses play (nothing from Spotify
-     or YouTube loads before that) and is removed on close, which stops the music --}}
-<dialog class="tune" id="tune" aria-labelledby="tuneTitle">
-  <div class="tune-head">
-    <p class="tune-title" id="tuneTitle"></p>
-    <button class="tune-close" type="button" data-close-tune aria-label="Cerrar">×</button>
-  </div>
-  <div class="tune-frame" id="tuneFrame"></div>
-</dialog>
-
 <dialog class="cura" id="cura" aria-labelledby="joinTitle">
   <button class="cura-back mono" type="button" data-close-cura>← Volver al mundo</button>
   <div class="messages">
@@ -386,14 +349,27 @@
       </div>
     </div>
 
-    @if ($sponsor)
-      <a class="sponsor" @if ($sponsor->url) href="{{ $sponsor->url }}" target="_blank" rel="sponsored noopener" @endif data-sponsor="{{ $sponsor->id }}">
-        <span class="sponsor-label mono">Auspicia</span>
-        <img class="sponsor-logo" src="{{ $sponsor->logoUrl() }}" alt="{{ $sponsor->name }}">
+    {{-- a running sponsor's billboard links to it, with the question under it; the free space asks when you click it --}}
+    @if ($sponsor?->url)
+      <div class="sponsor">
+        <a class="sponsor-brand" href="{{ $sponsor->url }}" target="_blank" rel="sponsored noopener" data-sponsor="{{ $sponsor->id }}">
+          <span class="sponsor-label mono">Auspicia</span>
+          <img class="sponsor-logo" src="{{ $sponsor->logoUrl() }}" alt="{{ $sponsor->name }}">
+        </a>
+        <button class="sponsor-ask" type="button" data-sponsor-ask>{{ $t['sponsor.title'] }}</button>
         @if ($sponsor->catUrl())
           <img class="sponsor-cat" src="{{ $sponsor->catUrl() }}" alt="" loading="lazy">
         @endif
-      </a>
+      </div>
+    @else
+      <button class="sponsor" type="button" data-sponsor-ask @if ($sponsor) data-sponsor="{{ $sponsor->id }}" @endif>
+        <span class="sponsor-label mono">Auspicia</span>
+        @if ($sponsor)
+          <img class="sponsor-logo" src="{{ $sponsor->logoUrl() }}" alt="{{ $sponsor->name }}">
+        @else
+          <span class="sponsor-free">Tu marca aquí</span>
+        @endif
+      </button>
     @endif
 
     @if ($socials)
@@ -405,6 +381,22 @@
     @endif
   </div>
 </dialog>
+
+<dialog class="audio auspicia" id="auspicia" aria-labelledby="auspiciaTitle">
+  <button class="audio-close" type="button" data-close-auspicia aria-label="Cerrar">×</button>
+  <h2 id="auspiciaTitle">{{ $t['sponsor.title'] }}</h2>
+  <form id="auspiciaForm" novalidate>
+    <p class="audio-lead">{{ $t['sponsor.text'] }}</p>
+    <div class="field"><input name="email" type="email" placeholder="Tu email" autocomplete="email" required aria-label="Tu email" aria-describedby="auspiciaError"></div>
+    <label class="hp" aria-hidden="true">Sitio web <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    <p class="rec-msg" id="auspiciaError" role="alert"></p>
+    <button class="btn-main" type="submit">Enviar</button>
+  </form>
+  <p class="audio-lead" id="auspiciaDone" role="status" hidden>Listo, nos pondremos en contacto.</p>
+</dialog>
+
+@include('partials.jukebox')
+@include('partials.bag')
 
 <!-- outside the brick, so they follow the pointer and the screen, not a face -->
 <div class="tip" id="tip" role="status"></div>

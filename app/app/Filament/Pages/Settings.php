@@ -113,6 +113,27 @@ class Settings extends Page
                         Toggle::make('song_released')->label('Ya salió')->inline(false),
                         TextInput::make('song_url')->label('Enlace')->url()->requiredIf('song_released', true)->placeholder('https://open.spotify.com/…'),
                     ]),
+                Section::make('DIEM V Beats')
+                    ->icon(Heroicon::OutlinedLockClosed)
+                    ->description('Los 5 dígitos que abren la lista de beats: los mismos para todos. Si la cambias, quien ya había entrado tiene que escribir la nueva. Vacía: nadie puede entrar.')
+                    ->schema([
+                        TextInput::make('beats_password')
+                            ->label('Contraseña')
+                            ->regex('/^\d{5}$/')
+                            ->validationMessages(['regex' => 'Son 5 dígitos.'])
+                            ->maxLength(5)
+                            ->extraInputAttributes(['inputmode' => 'numeric', 'autocomplete' => 'off']),
+                    ]),
+                Section::make('Bottega')
+                    ->icon(Heroicon::OutlinedShoppingBag)
+                    ->description('«Compra ya» abre un chat con este número, con el producto ya escrito. Sirve cualquier WhatsApp. Vacío: el botón no aparece.')
+                    ->schema([
+                        TextInput::make('whatsapp_number')
+                            ->label('WhatsApp')
+                            ->tel()
+                            ->maxLength(25)
+                            ->placeholder('+593 99 999 9999'),
+                    ]),
                 Section::make('Contacto y compartir')
                     ->icon(Heroicon::OutlinedShare)
                     ->columns(2)
@@ -140,7 +161,7 @@ class Settings extends Page
         $values['countdown_ends_at'] = Carbon::parse($values['countdown_ends_at'])->format('Y-m-d H:i:s');
         $values['ranking_visible'] = (bool) $values['ranking_visible'];
         $values['song_released'] = (bool) $values['song_released'];
-        foreach (['spotify_url', 'youtube_url', 'instagram_url', 'tiktok_url', 'tickets_url', 'tickets_label', 'song_url', 'contact_email', 'share_image_path'] as $key) {
+        foreach (['spotify_url', 'youtube_url', 'instagram_url', 'tiktok_url', 'tickets_url', 'tickets_label', 'song_url', 'beats_password', 'whatsapp_number', 'contact_email', 'share_image_path'] as $key) {
             $values[$key] = trim((string) ($values[$key] ?? ''));
         }
 

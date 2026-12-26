@@ -49,11 +49,23 @@ class SiteCopy
         ],
         'Música' => [
             'music.title' => ['Título', 'Música', 1],
-            'music.lead' => ['Texto', 'Un sencillo y dos EPs en 2027. Mientras tanto, lo que ya salió.', 2],
             'music.song' => ['Cuando sale la canción', 'La canción que hicimos con sus voces ya salió.', 2],
         ],
-        'Sobre DIEM V' => [
-            'about.title' => ['Título', 'Sobre DIEM V', 1],
+        'DIEM V Beats' => [
+            'beats.title' => ['Título', 'DIEM V Beats', 1],
+            'beats.prompt' => ['Con el candado cerrado', 'Escribe la contraseña', 1],
+        ],
+        'Bottega' => [
+            'bottega.title' => ['Título', 'Bottega by DIEM V', 1],
+            'bottega.bubble' => ['El mensaje del botón flotante', 'Bottega by DIEM V está a pocos kilómetros de ti', 2],
+            'bottega.buy' => ['Botón de cada producto', 'Compra ya', 1],
+        ],
+        'Auspicio' => [
+            'sponsor.title' => ['Título', '¿Quieres auspiciar?', 1],
+            'sponsor.text' => ['Texto', 'Déjanos tu correo, nos pondremos en contacto.', 2],
+        ],
+        'About' => [
+            'about.title' => ['Título', 'About', 1],
             'about.body' => ['Texto (deja una línea en blanco entre párrafos)', "DIEM V es productor, músico y artista independiente de Quito.\n\n«Construcción» es el concepto detrás de su show en vivo y de los dos EPs que llegan en 2027. Lo estamos contando como un reality, en redes, mientras pasa.", 6],
         ],
         'Compartir y buscadores' => [

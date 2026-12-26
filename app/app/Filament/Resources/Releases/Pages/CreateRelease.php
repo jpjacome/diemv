@@ -9,5 +9,5 @@ class CreateRelease extends CreateRecord
 {
     protected static string $resource = ReleaseResource::class;
 
-    protected static ?string $title = 'Nuevo lanzamiento';
+    protected static ?string $title = 'Nueva pista';
 }

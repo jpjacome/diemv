@@ -49,6 +49,10 @@ class Setting extends Model
         // the song made with the fans' voices: when it's out, the page says so
         'song_released' => false,
         'song_url' => '',
+        // «DIEM V Beats»: the 5 digits that open the list (one password for everyone); empty = it stays closed
+        'beats_password' => '',
+        // «Bottega»: the WhatsApp that gets the orders, with its country code; empty = no «Compra ya» button
+        'whatsapp_number' => '',
         // where people write for their data (privacy page) and the address replies go to
         'contact_email' => '',
         // the image link previews show (public disk); empty = the default og.png
@@ -113,6 +117,20 @@ class Setting extends Model
             ->mapWithKeys(fn (string $network): array => [$network => (string) static::get("{$network}_url")])
             ->filter()
             ->all();
+    }
+
+    /**
+     * The Bottega's WhatsApp as wa.me wants it: digits only, with the country code (a local 09… number is Ecuador's).
+     */
+    public static function whatsappNumber(): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) static::get('whatsapp_number'));
+
+        if (preg_match('/^0\d{9}$/', $digits)) {
+            $digits = '593'.substr($digits, 1);
+        }
+
+        return $digits !== '' ? $digits : null;
     }
 
     /**

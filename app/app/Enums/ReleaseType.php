@@ -5,18 +5,20 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * «el single y los EPs»: what kind of release it is.
+ * Which of the brick's three holes a track plays from (meeting 2026-12-21), in the order they're drawn.
  */
 enum ReleaseType: string implements HasLabel
 {
-    case Single = 'single';
-    case Ep = 'ep';
+    case Released = 'released';
+    case Upcoming = 'upcoming';
+    case Beat = 'beat';
 
     public function getLabel(): string
     {
         return match ($this) {
-            self::Single => 'Sencillo',
-            self::Ep => 'EP',
+            self::Released => 'Released',
+            self::Upcoming => 'Upcoming…',
+            self::Beat => 'DIEM V Beats',
         };
     }
 }

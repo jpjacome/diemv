@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ReleaseType;
 use App\Enums\VoiceMessageStatus;
 use App\Models\Fan;
+use App\Models\Product;
 use App\Models\Release;
 use App\Models\Setting;
 use App\Models\SiteEvent;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Content for local work and demos until DIEM V sends theirs: a single and the two EPs («Pronto»), a placeholder
+ * Content for local work and demos until DIEM V sends theirs: test tracks for the player and the beats (password 12345), two empty products, a placeholder
  * sponsor («Tu marca aquí»), two voiced anonymous messages, social links that search for DIEM V on each network (the real profiles are still to
  * come), and a month of clicks. Safe to run again.
  */
@@ -24,10 +25,15 @@ class DemoContentSeeder extends Seeder
 {
     public function run(): void
     {
-        if (Release::query()->doesntExist()) {
-            Release::create(['type' => ReleaseType::Single, 'title' => 'Primer sencillo', 'released_on' => now()->subMonths(2), 'spotify_url' => 'https://open.spotify.com/search/DIEM%20V', 'youtube_url' => 'https://www.youtube.com/results?search_query=DIEM+V', 'sort' => 1]);
-            Release::create(['type' => ReleaseType::Ep, 'title' => 'Construcción · EP I', 'sort' => 2]);
-            Release::create(['type' => ReleaseType::Ep, 'title' => 'Construcción · EP II', 'sort' => 3]);
+        $this->seedTracks();
+
+        if (Product::query()->doesntExist()) {
+            Product::create(['name' => 'Producto 1', 'price' => 0, 'sort' => 1]);
+            Product::create(['name' => 'Producto 2', 'price' => 0, 'sort' => 2]);
+        }
+
+        if (blank(Setting::get('beats_password'))) {
+            Setting::put(['beats_password' => '12345']);
         }
 
         if (Sponsor::query()->doesntExist()) {
@@ -54,6 +60,31 @@ class DemoContentSeeder extends Seeder
 
         if (SiteEvent::query()->where('type', SiteEvent::CLICK)->doesntExist()) {
             $this->seedClicks(Sponsor::query()->first());
+        }
+    }
+
+    /**
+     * Something for the player to play until the team uploads the real songs: three synth loops we made, named as tests.
+     */
+    private function seedTracks(): void
+    {
+        if (Release::query()->exists()) {
+            return;
+        }
+
+        $tracks = [
+            [ReleaseType::Released, 'Prueba 1', 'prueba-1.mp3'],
+            [ReleaseType::Released, 'Prueba 2', 'prueba-2.mp3'],
+            [ReleaseType::Upcoming, 'Prueba 3', 'prueba-3.mp3'],
+        ];
+        for ($k = 1; $k <= 6; $k++) {
+            $tracks[] = [ReleaseType::Beat, "Beat {$k}", 'prueba-'.(($k - 1) % 3 + 1).'.mp3'];
+        }
+
+        foreach ($tracks as $sort => [$type, $title, $file]) {
+            $path = 'tracks/demo-'.($sort + 1).'.mp3';
+            Storage::disk('local')->put($path, File::get(database_path('seeders/music/'.$file)));
+            Release::create(['type' => $type, 'title' => $title, 'audio_path' => $path, 'sort' => $sort + 1]);
         }
     }
 

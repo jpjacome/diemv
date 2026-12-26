@@ -42,6 +42,12 @@ const player = new Audio();
 player.preload = 'none';
 let playing = null;
 
+// the music at the bottom waits while a voice plays or records here, and the voices stop when they go back to the music
+const voice = (source, on) => document.dispatchEvent(new CustomEvent('diemv:voice', { detail: { source, on } }));
+player.addEventListener('play', () => voice('others', true));
+for (const end of ['pause', 'ended']) player.addEventListener(end, () => voice('others', false));
+document.addEventListener('diemv:music', () => { stopVoice(); if (!playback.paused) playback.pause(); });
+
 async function loadVoices() {
   if (voicesLoaded) return;
   voicesLoaded = true;
@@ -112,6 +118,9 @@ $('#skipListen').addEventListener('click', () => {
 const recBtn = $('#recBtn'), recBar = $('#recBar'), recTime = $('#recTime'), playback = $('#recPlayback'), recMsg = $('#recMsg');
 let recorder = null, stream = null, audio = null, audioSeconds = null, recStart = 0, recRaf = 0;
 
+playback.addEventListener('play', () => voice('yours', true));
+playback.addEventListener('pause', () => voice('yours', false));
+
 function setAudio(blob, seconds) {
   audio = blob;
   audioSeconds = seconds;
@@ -138,10 +147,12 @@ recBtn.addEventListener('click', async () => {
     recMsg.textContent = 'No pudimos usar tu micrófono. Puedes subir un archivo de audio.';
     return;
   }
+  voice('rec', true);
   const chunks = [];
   recorder = new MediaRecorder(stream);
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   recorder.onstop = () => {
+    voice('rec', false);
     cancelAnimationFrame(recRaf);
     stream.getTracks().forEach((t) => t.stop());
     recBtn.classList.remove('is-rec');

@@ -17,7 +17,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * The music section: the single and the EPs, with their Spotify and YouTube links.
+ * The tracks behind the brick's three holes: Released, Upcoming… and DIEM V Beats, each with its mp3.
  */
 class ReleaseResource extends Resource
 {
@@ -35,7 +35,7 @@ class ReleaseResource extends Resource
 
     protected static ?string $navigationLabel = 'Música';
 
-    protected static ?string $modelLabel = 'lanzamiento';
+    protected static ?string $modelLabel = 'pista';
 
     protected static ?string $pluralModelLabel = 'música';
 

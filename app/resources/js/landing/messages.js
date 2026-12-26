@@ -75,12 +75,13 @@ $('#prevVoice').addEventListener('click', () => { const wasPlaying = !audio.paus
 $('#nextVoice').addEventListener('click', () => { const wasPlaying = !audio.paused; audio.removeAttribute('src'); show(at + 1); if (wasPlaying) play(); });
 
 audio.addEventListener('play', () => {
+  voice(true);
   section.classList.add('is-talking');
   playBtn.innerHTML = PAUSE;
   playBtn.setAttribute('aria-label', 'Pausar');
   requestAnimationFrame(talk);
 });
-audio.addEventListener('pause', () => stop());
+audio.addEventListener('pause', () => { stop(); voice(false); });
 audio.addEventListener('timeupdate', () => {
   const d = audio.duration || voices[at]?.duration || 0;
   if (d) {
@@ -94,8 +95,9 @@ audio.addEventListener('ended', () => {
   if (voices.length > 1) play(at + 1); else stop();
 });
 
-// the pop-up has its own voices: never two at once
-document.addEventListener('diemv:audio', () => { if (!audio.paused) stop(); });
+// the pop-up has its own voices, and the music its own bar: never two at once
+const voice = (on) => document.dispatchEvent(new CustomEvent('diemv:voice', { detail: { source: 'cura', on } }));
+for (const other of ['diemv:audio', 'diemv:music']) document.addEventListener(other, () => { if (!audio.paused) stop(); });
 
 // ── the cats' mouths follow the voice ───────────────────────────────────────
 let analyser = null, samples = null, open = 0;
@@ -150,6 +152,7 @@ function talk() {
 let sponsorSeen = false;
 function openCura() {
   if (!cura.open) cura.showModal();
+  cura.append($('#jukebox'));                  // a modal covers the page: the player comes along, so it's always at hand
   history.replaceState(null, '', '#mensajes');
   const billboard = $('[data-sponsor]');
   if (billboard && !sponsorSeen) {             // one view per visit, the first time the screen opens
@@ -159,6 +162,7 @@ function openCura() {
 }
 cura.addEventListener('close', () => {
   stop();
+  document.body.append($('#jukebox'));
   history.replaceState(null, '', `#${document.body.dataset.stop}`);
 });
 document.addEventListener('diemv:cura', openCura);

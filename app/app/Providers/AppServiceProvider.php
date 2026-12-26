@@ -11,6 +11,9 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** The biggest file the admin takes (an mp3 at 320 kbps: about 17 minutes). */
+    public const MAX_UPLOAD_KB = 40960;
+
     /**
      * Register any application services.
      */
@@ -25,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimits();
+
+        // the songs are uploaded from the admin: Livewire's own limit (12 MB) is short for a good mp3
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:'.self::MAX_UPLOAD_KB]]);
 
         // the database stays in UTC; the admin reads and enters dates in Quito time
         FilamentTimezone::set(Setting::TIMEZONE);
@@ -44,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(6)->by($visitor($request)),
             Limit::perHour(60)->by($request->ip()),
         ]);
+        RateLimiter::for('sponsor', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('audio', fn (Request $request) => [
             Limit::perMinute(3)->by($visitor($request)),
             Limit::perHour(10)->by($visitor($request)),

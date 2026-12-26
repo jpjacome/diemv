@@ -31,7 +31,7 @@ it('opens «¿Tienes la cura para el desamor?» on top of the brick, never as a 
         ->assertDontSee('id="mensajes"', escape: false)
         ->assertSee('<dialog class="cura" id="cura" aria-labelledby="joinTitle">', escape: false)
         ->assertSee('<a class="world-voice" id="worldVoice" href="#mensajes" data-cura>', escape: false)
-        ->assertSee('<a href="#mensajes" data-cura>Mensajes</a>', escape: false);
+        ->assertSee('<a href="#mensajes" data-cura>La cura del desamor</a>', escape: false);
 });
 
 it('gives the world the whole side until the team switches the ranking on, then they share it', function () {
@@ -60,9 +60,9 @@ it('opens on one column: the countdown line, the world, the question and the cit
         ->assertSeeInOrder(['id="worldTop"', 'id="worldVoice" href="#mensajes" data-cura', '<h2 class="ask-title"', 'Llévalo a mi ciudad'], escape: false);
 });
 
-it('puts the small brick in the header, and it opens «Sobre DIEM V»', function () {
+it('puts the small brick in the header, and it opens «About»', function () {
     $this->get(route('home'))
-        ->assertSee('<a class="logo-brick" href="#sobre" data-go="sobre" aria-label="Sobre DIEM V">', escape: false);
+        ->assertSee('<a class="logo-brick" href="#sobre" data-go="sobre" aria-label="About">', escape: false);
 });
 
 it('keeps the top with the three holes for later, and lists every section in the menu', function () {
