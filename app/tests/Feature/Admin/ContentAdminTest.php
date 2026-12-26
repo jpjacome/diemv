@@ -81,16 +81,16 @@ it('lists who wants to sponsor and marks who got an answer', function () {
     expect($lead->refresh()->contacted_at)->not->toBeNull();
 });
 
-it('takes a password of exactly 5 digits for the beats, and the WhatsApp of the Bottega', function () {
+it('takes a password of exactly 6 letters or digits for the beats, and the WhatsApp of the Bottega', function () {
     Livewire::test(Settings::class)
-        ->fillForm(['beats_password' => '123'])
+        ->fillForm(['beats_password' => '12345'])
         ->call('save')
         ->assertHasFormErrors(['beats_password'])
-        ->fillForm(['beats_password' => '01234', 'whatsapp_number' => '+593 99 999 9999'])
+        ->fillForm(['beats_password' => '0A1b2C', 'whatsapp_number' => '+593 99 999 9999'])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect(Setting::get('beats_password'))->toBe('01234')->and(Setting::whatsappNumber())->toBe('593999999999');
+    expect(Setting::get('beats_password'))->toBe('0A1b2C')->and(Setting::whatsappNumber())->toBe('593999999999');
 });
 
 it('saves only the texts that changed, and a blank one goes back to the original', function () {

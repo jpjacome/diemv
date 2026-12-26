@@ -49,7 +49,7 @@ class Setting extends Model
         // the song made with the fans' voices: when it's out, the page says so
         'song_released' => false,
         'song_url' => '',
-        // «DIEM V Beats»: the 5 digits that open the list (one password for everyone); empty = it stays closed
+        // «DIEM V Beats»: the 6 letters or digits that open the list (one password for everyone); empty = it stays closed
         'beats_password' => '',
         // «Bottega»: the WhatsApp that gets the orders, with its country code; empty = no «Compra ya» button
         'whatsapp_number' => '',

@@ -9,13 +9,14 @@ use App\Support\SiteCopy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * «DIEM V Beats»: a padlock with one 5-digit password for everyone (set in Ajustes), then the list of beats. For
- * listening only. The check is on the server, and wrong tries are limited per IP address: five digits are only 100.000
- * combinations.
+ * «DIEM V Beats»: a padlock with one 6-character password for everyone (set in Ajustes), then the list of beats. For
+ * listening only. The check is on the server, and wrong tries are limited per IP address: the password is
+ * short and shared. Capitals don't matter.
  */
 class BeatsController extends Controller
 {
@@ -49,9 +50,9 @@ class BeatsController extends Controller
         }
 
         $password = (string) Setting::get('beats_password');
-        $typed = $request->string('password')->trim()->toString();
+        $typed = $request->string('password')->trim()->upper()->toString();
 
-        if ($password === '' || ! hash_equals($password, $typed)) {
+        if ($password === '' || ! hash_equals(Str::upper($password), $typed)) {
             RateLimiter::hit($limitKey, self::TRIES_SECONDS);
             throw ValidationException::withMessages(['password' => 'Esa no es.']);
         }

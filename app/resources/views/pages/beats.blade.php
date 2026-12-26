@@ -7,8 +7,10 @@
 
 @section('content')
   <div class="beats">
-    @include('partials.candado', ['open' => $isOpen])
-    <h1>{{ $t['beats.title'] }}</h1>
+    @if ($isOpen || ! $hasPassword)
+      @include('partials.candado', ['open' => $isOpen])
+      <h1>{{ $t['beats.title'] }}</h1>
+    @endif
 
     @if ($isOpen)
       @if ($beats->isEmpty())
@@ -30,9 +32,14 @@
     @else
       <form class="beats-lock" method="post" action="{{ route('beats.unlock') }}">
         @csrf
+        <!-- the field lies over the whole padlock, unseen: tap the lock and type, and the holes show it -->
+        <div class="beats-holes">
+          @include('partials.candado')
+          <input id="beatsPassword" name="password" type="text" pattern="[A-Za-z0-9]{6}" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required autofocus
+                 aria-describedby="beatsError" @error('password') aria-invalid="true" @enderror>
+        </div>
+        <h1>{{ $t['beats.title'] }}</h1>
         <label for="beatsPassword">{{ $t['beats.prompt'] }}</label>
-        <input id="beatsPassword" name="password" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off" required autofocus
-               aria-describedby="beatsError" @error('password') aria-invalid="true" @enderror>
         <p class="beats-error" id="beatsError" role="alert">@error('password'){{ $message }}@enderror</p>
         <button class="btn" type="submit">Entrar</button>
       </form>

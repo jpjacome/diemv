@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Content for local work and demos until DIEM V sends theirs: test tracks for the player and the beats (password 12345), two empty products, a placeholder
+ * Content for local work and demos until DIEM V sends theirs: test tracks for the player and the beats (password 123456), two empty products, a placeholder
  * sponsor («Tu marca aquí»), two voiced anonymous messages, social links that search for DIEM V on each network (the real profiles are still to
  * come), and a month of clicks. Safe to run again.
  */
@@ -33,7 +33,7 @@ class DemoContentSeeder extends Seeder
         }
 
         if (blank(Setting::get('beats_password'))) {
-            Setting::put(['beats_password' => '12345']);
+            Setting::put(['beats_password' => '123456']);
         }
 
         if (Sponsor::query()->doesntExist()) {

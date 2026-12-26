@@ -1,9 +1,22 @@
-// «DIEM V Beats»: the padlock sends itself at the fifth digit; then each beat has its own player, one at a time.
+// «DIEM V Beats»: the password is typed in the padlock's holes, two characters in each, and sends itself at the sixth;
+// then each beat has its own player, one at a time.
 const password = document.getElementById('beatsPassword');
-password?.addEventListener('input', () => {
-  password.value = password.value.replace(/\D/g, '').slice(0, 5);
-  if (password.value.length === 5) password.form.requestSubmit();
-});
+if (password) {
+  const slots = [...document.querySelectorAll('.candado-slot')];
+  const draw = () => slots.forEach((slot, k) => {
+    slot.querySelector('text').textContent = password.value[k] ?? '';
+    slot.classList.toggle('is-next', k === password.value.length && document.activeElement === password);
+  });
+  const toEnd = () => password.setSelectionRange(password.value.length, password.value.length);   // the caret can't be seen
+  password.addEventListener('input', () => {
+    password.value = password.value.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+    toEnd();
+    draw();
+    if (password.value.length === 6) password.form.requestSubmit();
+  });
+  for (const type of ['focus', 'blur', 'click']) password.addEventListener(type, () => { toEnd(); draw(); });
+  draw();
+}
 
 const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/></svg>';

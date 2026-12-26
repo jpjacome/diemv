@@ -115,14 +115,14 @@ class Settings extends Page
                     ]),
                 Section::make('DIEM V Beats')
                     ->icon(Heroicon::OutlinedLockClosed)
-                    ->description('Los 5 dígitos que abren la lista de beats: los mismos para todos. Si la cambias, quien ya había entrado tiene que escribir la nueva. Vacía: nadie puede entrar.')
+                    ->description('Las 6 letras o números que abren la lista de beats (dos por hueco del candado): los mismos para todos. Da igual mayúsculas o minúsculas. Si la cambias, quien ya había entrado tiene que escribir la nueva. Vacía: nadie puede entrar.')
                     ->schema([
                         TextInput::make('beats_password')
                             ->label('Contraseña')
-                            ->regex('/^\d{5}$/')
-                            ->validationMessages(['regex' => 'Son 5 dígitos.'])
-                            ->maxLength(5)
-                            ->extraInputAttributes(['inputmode' => 'numeric', 'autocomplete' => 'off']),
+                            ->regex('/^[A-Za-z0-9]{6}$/')
+                            ->validationMessages(['regex' => 'Son 6 letras o números, sin espacios.'])
+                            ->maxLength(6)
+                            ->extraInputAttributes(['autocomplete' => 'off']),
                     ]),
                 Section::make('Bottega')
                     ->icon(Heroicon::OutlinedShoppingBag)
