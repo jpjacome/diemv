@@ -11,7 +11,7 @@
   <g filter="url(#grano)"><rect x="20" y="140" width="280" height="146" rx="5" fill="url(#barro)"/></g>
   <path d="M22 142h276" stroke="#e88263" stroke-width="3" opacity=".7"/>
   @foreach ([75, 160, 245] as $hole => $x)
-    <circle cx="{{ $x }}" cy="213" r="36" fill="#3a1408"/><path d="M{{ $x - 34 }} 224a36 36 0 0 0 68 0" fill="none" stroke="#e88263" stroke-width="2.5" opacity=".45"/>
+    <circle cx="{{ $x }}" cy="213" r="36" fill="#3a1408"/>
     @unless ($open ?? false)
       {{-- two characters of the password in each hole (beats.js writes them) --}}
       @foreach ([-14, 14] as $side => $dx)
