@@ -1,0 +1,23 @@
+# This repository is public. Client paperwork stays on Dr Pixel's computer: transcripts, WhatsApp exports,
+# meeting notes, quotes, invoices and the working notes that quote them.
+/CONTEXT.md
+/BRIEF.md
+/*_20[0-9][0-9]-*.md
+/*_20[0-9][0-9]-*.txt
+/Resumen*
+/*.zip
+/*.pdf
+/DIEM V - Proforma*
+/wireframe*
+/drpixel-app/
+/versiones/cotizacion-*/
+
+# secrets, local data
+.env
+.env.*
+!.env.example
+*.sqlite*
+settings.local.json
+__pycache__/
+Thumbs.db
+.DS_Store

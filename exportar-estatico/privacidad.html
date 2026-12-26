@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad · DIEM V</title>
+<link rel="icon" href="http://diemv.test/favicon.png" type="image/png">
+<link rel="preload" as="style" href="http://diemv.test/build/assets/page-kHjoK_7Z.css" /><link rel="stylesheet" href="http://diemv.test/build/assets/page-kHjoK_7Z.css" data-navigate-track="reload" /><script id="browser-logger-active">
+(function() {
+    const ENDPOINT = 'http://diemv.test/_boost/browser-logs';
+    const logQueue = [];
+    let flushTimeout = null;
+    const captureTypes = ["error","warning","info","log","debug","table"];
+
+    console.log('🔍 Browser logger active (MCP server detected). Posting to: ' + ENDPOINT);
+
+    // Store original console methods
+    const originalConsole = {
+        log: console.log,
+        debug: console.debug,
+        info: console.info,
+        error: console.error,
+        warn: console.warn,
+        table: console.table
+    };
+
+    // Walk own enumerable keys so JSON.stringify cannot auto-invoke a proxy fake toJSON (e.g. Livewire's `$wire`) and fire a real request.
+    function toSafeValue(value, seen) {
+        if (value === null || typeof value !== 'object') {
+            return value;
+        }
+        if (value instanceof Error) {
+            return { name: value.name, message: value.message, stack: value.stack };
+        }
+        // Date has no own enumerable keys, so the walk below would collapse it to {}.
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+        seen.add(value);
+        if (Array.isArray(value)) {
+            return value.map((item) => toSafeValue(item, seen));
+        }
+        const plain = {};
+        for (const key of Object.keys(value)) {
+            if (key === 'toJSON') continue;
+            try {
+                plain[key] = toSafeValue(value[key], seen);
+            } catch (e) {
+                plain[key] = '[Unreadable]';
+            }
+        }
+        return plain;
+    }
+
+    // Helper to safely stringify values
+    function safeStringify(obj) {
+        return JSON.stringify(toSafeValue(obj, new WeakSet()));
+    }
+
+    // Normalize log type for consistency (e.g., 'warn' to 'warning')
+    function normalizeType(type) {
+        return type === 'warn' ? 'warning' : type;
+    }
+
+    // Determine if a log type should be captured based on configured levels
+    function shouldCapture(type) {
+        return captureTypes.includes(normalizeType(type));
+    }
+
+    // Batch and send logs
+    function flushLogs() {
+        if (logQueue.length === 0) return;
+
+        const batch = logQueue.splice(0, logQueue.length);
+
+        fetch(ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ logs: batch })
+        }).catch(err => {
+            // Silently fail to avoid infinite loops
+            originalConsole.error('Failed to send logs:', err);
+        });
+    }
+
+    // Debounced flush (100ms)
+    function scheduleFlush() {
+        if (flushTimeout) clearTimeout(flushTimeout);
+        flushTimeout = setTimeout(flushLogs, 100);
+    }
+
+    // Intercept console methods
+    ['log', 'debug', 'info', 'error', 'warn', 'table'].forEach(method => {
+        console[method] = function(...args) {
+            // Call original method
+            originalConsole[method].apply(console, args);
+
+            // Capture log data
+            try {
+                if (!shouldCapture(method)) {
+                    return;
+                }
+
+                logQueue.push({
+                    type: method,
+                    timestamp: new Date().toISOString(),
+                    data: args.map(arg => {
+                        try {
+                            return typeof arg === 'object' ? JSON.parse(safeStringify(arg)) : arg;
+                        } catch (e) {
+                            return String(arg);
+                        }
+                    }),
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            } catch (e) {
+                // Fail silently
+            }
+        };
+    });
+
+    // Global error handlers for uncaught errors
+    const originalOnError = window.onerror;
+    window.onerror = function boostErrorHandler(errorMsg, url, lineNumber, colNumber, error) {
+        try {
+            if (shouldCapture('error')) {
+                logQueue.push({
+                    type: 'uncaught_error',
+                    timestamp: new Date().toISOString(),
+                    data: [{
+                        message: errorMsg,
+                        filename: url,
+                        lineno: lineNumber,
+                        colno: colNumber,
+                        error: error ? {
+                            name: error.name,
+                            message: error.message,
+                            stack: error.stack
+                        } : null
+                    }],
+                    url: window.location.href,
+                    userAgent: navigator.userAgent
+                });
+
+                scheduleFlush();
+            }
+
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Call original handler if it exists
+        if (originalOnError && typeof originalOnError === 'function') {
+            return originalOnError(errorMsg, url, lineNumber, colNumber, error);
+        }
+
+        // Let the error continue to propagate
+        return false;
+    }
+    window.addEventListener('error', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'window_error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: event.message,
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno,
+                    error: event.error ? {
+                        name: event.error.name,
+                        message: event.error.message,
+                        stack: event.error.stack
+                    } : null
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the error continue to propagate
+        return false;
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+        try {
+            if (!shouldCapture('error')) {
+                return false;
+            }
+
+            logQueue.push({
+                type: 'error',
+                timestamp: new Date().toISOString(),
+                data: [{
+                    message: 'Unhandled Promise Rejection',
+                    reason: toSafeValue(event.reason, new WeakSet())
+                }],
+                url: window.location.href,
+                userAgent: navigator.userAgent
+            });
+
+            scheduleFlush();
+        } catch (e) {
+            // Fail silently
+        }
+
+        // Let the rejection continue to propagate
+        return false;
+    });
+
+    // Flush on page unload
+    window.addEventListener('beforeunload', () => {
+        if (logQueue.length > 0) {
+            navigator.sendBeacon(ENDPOINT, JSON.stringify({ logs: logQueue }));
+        }
+    });
+})();
+</script>
+</head>
+<body>
+<header class="page-top">
+  <a class="page-logo" href="http://diemv.test">DIEM V</a>
+  <a class="page-back" href="http://diemv.test">← Volver a la construcción</a>
+</header>
+<main class="page">
+    <h1>Privacidad</h1>
+  <p>Esta página es de DIEM V (Quito, Ecuador) para el proyecto «Construcción». Aquí te contamos, corto y claro, qué datos guardamos, para qué y cómo pedir que los borremos, según la Ley Orgánica de Protección de Datos Personales del Ecuador.</p>
+
+  <h2>Qué guardamos</h2>
+  <ul>
+    <li><b>Tu email</b> y <b>la ciudad o el país</b> que eliges en el mapa.</li>
+    <li><b>Tu audio</b>, si nos mandas uno, con su duración y la fecha en que autorizaste el uso de tu voz.</li>
+    <li><b>De dónde llegaste</b> a la página (por ejemplo, TikTok o Instagram), para saber qué publicaciones funcionan.</li>
+    <li>Visitas, reproducciones y clics, contados sin saber quién eres: no guardamos tu dirección IP ni usamos rastreadores de terceros.</li>
+  </ul>
+  <p>Para ubicarte en el mapa al entrar consultamos el país de tu dirección IP en un servicio de geolocalización. No guardamos la IP.</p>
+
+  <h2>Para qué</h2>
+  <ul>
+    <li>Avisarte primero si llevamos el show a tu ciudad, darte acceso anticipado y enviarte noticias y el «Recetario de curas para el desamor».</li>
+    <li>Decidir a qué ciudades llevar el show (con números por ciudad, nunca por persona).</li>
+    <li>Escuchar tu audio. Si lo aprobamos, suena en la página <b>sin tu nombre ni tu email</b>: solo con tu ciudad. Si lo escogemos, tu voz puede ser parte del show y de la canción, como autorizaste, y te avisamos por correo.</li>
+  </ul>
+
+  <h2>Con quién</h2>
+  <p>Con nadie. No vendemos ni compartimos tus datos. Solo los usan quienes hacen el servicio posible: el servidor donde vive la página y el envío de correos.</p>
+
+  <h2>Cuánto tiempo</h2>
+  <p>Mientras dure el proyecto «Construcción», o hasta que nos pidas borrarlos.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedirnos ver, corregir o borrar tus datos, o dejar de usarlos.
+          Escríbenos por nuestras redes (Spotify, YouTube, Instagram o TikTok)
+        desde el email con el que te registraste. Borramos tus datos y tus audios.</p>
+  <p>Para dejar de recibir correos, usa el enlace «No quiero recibir más correos» al final de cualquiera de ellos.</p>
+
+  <h2>Cookies</h2>
+  <p>Solo la cookie de sesión que la página necesita para funcionar (para que tu audio quede con tu email). Ninguna de publicidad ni de terceros.</p>
+
+  <p class="page-note">Última actualización: diciembre de 2026.</p>
+</main>
+</body>
+</html>

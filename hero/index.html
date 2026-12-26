@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIEM V · Construcción</title>
+<meta name="description" content="DIEM V · Construcción: 150 días, una ciudad, un show. ¿A dónde llevamos esto?">
+<meta name="theme-color" content="#ce441f">
+<link rel="icon" href="../world/img/ladrillo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/hero.css?v=20261215-1">
+</head>
+<body class="is-intro">
+
+
+<!-- intro: loading counter + skip -->
+<div class="intro-meta mono" aria-hidden="true">
+  <span>Construyendo</span> <b id="pct">000</b><span>%</span>
+</div>
+<button class="intro-skip mono" id="skip" type="button">Saltar intro →</button>
+
+<!-- ① the hero: background → headline → brick, stacked -->
+<section class="screen" id="inicio">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="top">
+  <nav class="nav nav-left mono" aria-label="Secciones">
+    <a href="#mapa" data-ask>El mapa</a>
+    <a href="#mapa" data-ask>Únete</a>
+  </nav>
+  <a class="logo" href="#inicio" aria-label="DIEM V · inicio">DIEM V</a>
+  <nav class="nav nav-right mono" aria-label="Más secciones">
+    <a href="#mensajes">Mensajes</a>
+  </nav>
+</header>
+
+<!-- team, WhatsApp 2026-12-10: «Construcción» small; bigger, «150 días, una ciudad, un show», counting down live -->
+<main class="hero">
+  <div class="hero-block">
+    <p class="hero-kicker">Construcción</p>
+    <h1 class="hero-title" id="heroTitle">
+      <span class="ln" style="--i:0"><span id="days">150</span> días.</span>
+      <span class="ln" style="--i:1">Una ciudad.</span>
+      <span class="ln" style="--i:2">Un show.</span>
+    </h1>
+    <p class="hero-count mono">Quedan <b id="countdown">150 d · 00:00:00</b></p>
+  </div>
+  <div class="hero-foot">
+    <div class="hero-live" id="heroLive">
+      <p class="live-label mono"><i></i>En vivo</p>
+      <p class="live-total"><b id="heroTotal">—</b> personas en <b id="heroCountries">—</b> países</p>
+      <p class="live-you mono">Estás en <b id="heroWhere">…</b></p>
+    </div>
+    <a class="hero-cta" href="#mapa" data-ask>¿A dónde llevamos esto? <span aria-hidden="true">↓</span></a>
+  </div>
+</main>
+
+<!-- the brick rests on the headline; clicks pass through to the page -->
+<canvas id="scene" aria-hidden="true"></canvas>
+</section>
+
+<!-- ② the map: city → zoom → email (the globe prototype, embedded; in Laravel it becomes part of this page) -->
+<section class="map" id="mapa" aria-label="¿A dónde llevamos esto?">
+  <iframe id="mapFrame" src="../world/?embed&v=20261215-1" title="¿A dónde llevamos esto? Elige tu ciudad en el mapa" loading="lazy"></iframe>
+</section>
+
+<!-- ③ the city ranking. Off at launch («en algún punto activamos la visualización de esto»): add ?ranking to see it -->
+<section class="ranking" id="ranking" aria-labelledby="rankingTitle" hidden>
+  <div class="ranking-in">
+    <h2 id="rankingTitle">¿A dónde nos vamos?</h2>
+    <ol class="rank" id="rankList"></ol>
+    <dl class="rank-stats">
+      <div><dt class="mono">Ciudades participantes</dt><dd id="rankCities">—</dd></div>
+      <div><dt class="mono">Días restantes</dt><dd data-days>—</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- the pop-up after the email: «Antes de irte…» → listen → record → «Ahora eres parte de esto.» -->
+<dialog class="audio" id="audio" aria-labelledby="audioTitle">
+  <button class="audio-close" type="button" data-close aria-label="Cerrar">×</button>
+
+  <div class="audio-view" data-view="record">
+    <p class="mono audio-kicker">La cura para el desamor</p>
+    <h2 id="audioTitle">Antes de irte…</h2>
+    <p class="audio-lead">Envíanos un audio diciendo algo que nunca tuviste.</p>
+
+    <div class="audio-block" id="listen">
+      <div class="audio-block-head">
+        <h3>Escucha a los demás</h3>
+        <button class="link mono" type="button" id="skipListen">Saltar →</button>
+      </div>
+      <ul class="voices" id="voices"></ul>
+      <p class="voices-note mono">Prototipo: aquí suenan audios ya aprobados</p>
+    </div>
+
+    <div class="audio-block" id="yours">
+      <div class="audio-block-head"><h3>Tu audio</h3><span class="mono">Máx. 30 s</span></div>
+      <div class="rec">
+        <button class="rec-btn" id="recBtn" type="button"><i aria-hidden="true"></i><span>Grabar</span></button>
+        <div class="rec-meter" aria-hidden="true"><i id="recBar"></i></div>
+        <span class="rec-time mono" id="recTime">0:00 / 0:30</span>
+      </div>
+      <audio id="recPlayback" controls hidden></audio>
+      <p class="rec-or">o <label class="link" for="recFile">sube un archivo de audio</label><input id="recFile" type="file" accept="audio/*" hidden></p>
+      <p class="rec-msg" id="recMsg" role="status"></p>
+      <label class="check"><input type="checkbox" id="voiceOk"> <span>Autorizo que mi voz se use en el show. Si la usamos, te avisamos por correo.</span></label>
+    </div>
+
+    <div class="audio-actions">
+      <button class="btn-main" id="sendAudio" type="button" disabled>Enviar mi audio <span aria-hidden="true">→</span></button>
+      <button class="link" type="button" data-close>Ahora no</button>
+    </div>
+  </div>
+
+  <!-- the team's «04 · Recompensa y difusión orgánica» -->
+  <div class="audio-view audio-done" data-view="done" hidden>
+    <svg class="done-check" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="m15 24.5 6 6 12-13"/></svg>
+    <h2>Ahora eres parte de esto.</h2>
+    <p>Tu audio ya forma parte de los que consideraremos para el show.</p>
+    <p class="done-days">Nos quedan <b data-days>150</b> días para hacerlo realidad.</p>
+    <button class="btn-main" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg><span>Comparte con alguien de tu ciudad</span></button>
+    <p class="done-city">Hagamos que esto llegue a <b data-city>tu ciudad</b>.</p>
+  </div>
+</dialog>
+
+<script type="module" src="js/hero.js?v=20261215-1"></script>
+</body>
+</html>

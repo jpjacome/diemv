@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DIEM V · Construcción</title>
+<meta name="description" content="Únete a la construcción de DIEM V. Dinos desde dónde nos escuchas y mira quién más se está sumando en el mundo.">
+<meta name="theme-color" content="#DB573C">
+<link rel="icon" href="img/ladrillo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/world.css?v=20261215-1">
+<link rel="modulepreload" href="vendor/three.module.js">
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-sun"></div>
+  <div class="bg-word">CONSTRUCCIÓN</div>
+</div>
+
+<canvas id="globe" aria-label="Mapa del mundo con los países que se están sumando a la construcción. Arrastra para girarlo y toca un país para ver su información."></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="top">
+  <a class="logo" href="./" aria-label="DIEM V, inicio">DIEM&nbsp;V</a>
+  <span class="project mono">/ Construcción</span>
+  <p class="live mono"><i></i><span>En vivo</span> <b id="total">—</b> <span>personas</span><span class="hide-sm">&nbsp;· <b id="countries">—</b> países</span></p>
+</header>
+
+<div class="dock">
+  <button class="chip" id="where" type="button" disabled>
+    <span class="chip-dot"></span>
+    <span class="chip-text"><span class="chip-label mono">Estás en</span><span id="whereText">Buscando…</span></span>
+  </button>
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="search" type="search" placeholder="Busca un país" autocomplete="off" spellcheck="false"
+           role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" aria-label="Busca un país">
+    <kbd class="mono" aria-hidden="true">/</kbd>
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+</div>
+
+<div class="legend mono" aria-hidden="true">
+  <span>Personas por país</span>
+  <div class="legend-bar"><i></i></div>
+  <div class="legend-scale"><span>1</span><span id="legendMax">5.000+</span></div>
+</div>
+<p class="coords mono" id="coords" aria-hidden="true">0.00° N · 0.00° O</p>
+<!-- embedded in the landing: where should the show go? city → the globe zooms in → email (team, 2026-12-10) -->
+<section class="ask" id="ask" aria-labelledby="askTitle" hidden>
+  <h2 class="ask-title" id="askTitle" aria-live="polite">¿A dónde llevamos esto?</h2>
+
+  <div class="ask-card">
+    <div class="ask-step" data-step="city">
+      <p class="ask-lead">Dinos desde qué ciudad nos escuchas y súmala al mapa.</p>
+      <div class="city">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="city" type="search" placeholder="Escribe tu ciudad" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="false" aria-controls="cityResults" aria-autocomplete="list" aria-label="Tu ciudad">
+        <ul id="cityResults" role="listbox" hidden></ul>
+      </div>
+      <button class="ask-guess" id="guess" type="button" hidden></button>
+    </div>
+
+    <form class="ask-step" data-step="email" id="emailForm" novalidate hidden>
+      <p class="ask-q">¿Quieres ser de los primeros en enterarte si llevamos el show a <span data-city>tu ciudad</span>?</p>
+      <p class="ask-lead">Noticias del show y acceso anticipado si llegamos a tu ciudad. Además te enviamos el «Recetario de curas para el desamor».</p>
+      <div class="field">
+        <input id="email" type="email" placeholder="Tu email" autocomplete="email" required aria-describedby="emailError">
+        <button class="btn" type="submit">Quiero estar ahí <span aria-hidden="true">→</span></button>
+      </div>
+      <label class="check"><input id="consent" type="checkbox" required> <span>Acepto el tratamiento de mis datos y recibir noticias, acceso anticipado y el recetario.</span></label>
+      <p class="ask-error" id="emailError" role="alert"></p>
+      <button class="ask-back mono" type="button" data-change>← Cambiar ciudad</button>
+    </form>
+
+    <div class="ask-step" data-step="done" hidden>
+      <p class="ask-q">Listo. Si llevamos el show a <span data-city>tu ciudad</span>, te enteras primero.</p>
+      <button class="btn" type="button" id="openAudio">Envía tu audio <span aria-hidden="true">→</span></button>
+      <button class="ask-back mono" type="button" data-change>← Cambiar ciudad</button>
+    </div>
+  </div>
+</section>
+
+<p class="hint mono" aria-hidden="true">Arrastra para girar · Toca un país</p>
+
+<aside class="panel" id="panel" aria-label="Información del país" inert></aside>
+
+<div class="you-tag mono" id="youTag" aria-hidden="true"></div>
+<div class="tip" id="tip" role="status"></div>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<p class="fallback" id="fallback" hidden>Tu navegador no puede mostrar el mundo en 3D, pero puedes buscar tu país igual.</p>
+
+<script type="module" src="js/main.js?v=20261215-1"></script>
+</body>
+</html>

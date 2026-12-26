@@ -1,0 +1,127 @@
+{
+  "_fonts-C9MNnjVw.css": {
+    "file": "assets/fonts-C9MNnjVw.css",
+    "src": "_fonts-C9MNnjVw.css"
+  },
+  "_globe-lKJwBTjj.js": {
+    "file": "assets/globe-lKJwBTjj.js",
+    "name": "globe"
+  },
+  "_instrument-sans-400-normal-D1W7dsQl.woff": {
+    "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
+    "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
+  },
+  "_instrument-sans-400-normal-DRC__1Mx.woff2": {
+    "file": "assets/instrument-sans-400-normal-DRC__1Mx.woff2",
+    "src": "_instrument-sans-400-normal-DRC__1Mx.woff2"
+  },
+  "_instrument-sans-500-normal-Dk9ku72i.woff2": {
+    "file": "assets/instrument-sans-500-normal-Dk9ku72i.woff2",
+    "src": "_instrument-sans-500-normal-Dk9ku72i.woff2"
+  },
+  "_instrument-sans-500-normal-Z6ESRlEs.woff": {
+    "file": "assets/instrument-sans-500-normal-Z6ESRlEs.woff",
+    "src": "_instrument-sans-500-normal-Z6ESRlEs.woff"
+  },
+  "_instrument-sans-600-normal-B7fBEWYG.woff2": {
+    "file": "assets/instrument-sans-600-normal-B7fBEWYG.woff2",
+    "src": "_instrument-sans-600-normal-B7fBEWYG.woff2"
+  },
+  "_instrument-sans-600-normal-B9e8oLYv.woff": {
+    "file": "assets/instrument-sans-600-normal-B9e8oLYv.woff",
+    "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BQGu7eLx.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-D3W4OIiW.css",
+    "name": "theme",
+    "names": [
+      "theme.css"
+    ],
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true,
+    "assets": [
+      "assets/GeneralSans-Regular-Dk2lLWJL.woff",
+      "assets/GeneralSans-Bold-Bd_PtqWW.woff"
+    ]
+  },
+  "resources/css/ladrillo.css": {
+    "file": "assets/ladrillo-o9S3MkL5.css",
+    "name": "ladrillo",
+    "names": [
+      "ladrillo.css"
+    ],
+    "src": "resources/css/ladrillo.css",
+    "isEntry": true,
+    "assets": [
+      "assets/GeneralSans-Regular-Dk2lLWJL.woff",
+      "assets/GeneralSans-Bold-Bd_PtqWW.woff"
+    ]
+  },
+  "resources/css/landing.css": {
+    "file": "assets/landing-DZcGMYRs.css",
+    "name": "landing",
+    "names": [
+      "landing.css"
+    ],
+    "src": "resources/css/landing.css",
+    "isEntry": true,
+    "assets": [
+      "assets/GeneralSans-Regular-Dk2lLWJL.woff",
+      "assets/GeneralSans-Bold-Bd_PtqWW.woff"
+    ]
+  },
+  "resources/css/page.css": {
+    "file": "assets/page-kHjoK_7Z.css",
+    "name": "page",
+    "names": [
+      "page.css"
+    ],
+    "src": "resources/css/page.css",
+    "isEntry": true,
+    "assets": [
+      "assets/GeneralSans-Regular-Dk2lLWJL.woff",
+      "assets/GeneralSans-Bold-Bd_PtqWW.woff"
+    ]
+  },
+  "resources/fonts/GeneralSans-Bold.woff": {
+    "file": "assets/GeneralSans-Bold-Bd_PtqWW.woff",
+    "src": "resources/fonts/GeneralSans-Bold.woff"
+  },
+  "resources/fonts/GeneralSans-Regular.woff": {
+    "file": "assets/GeneralSans-Regular-Dk2lLWJL.woff",
+    "src": "resources/fonts/GeneralSans-Regular.woff"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BvRk9kiK.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/ladrillo/main.js": {
+    "file": "assets/main-CRjIGnol.js",
+    "name": "main",
+    "src": "resources/js/ladrillo/main.js",
+    "isEntry": true,
+    "imports": [
+      "_globe-lKJwBTjj.js"
+    ]
+  },
+  "resources/js/landing/main.js": {
+    "file": "assets/main-CJUPb71D.js",
+    "name": "main",
+    "src": "resources/js/landing/main.js",
+    "isEntry": true,
+    "imports": [
+      "_globe-lKJwBTjj.js"
+    ]
+  }
+}

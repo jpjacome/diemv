@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DIEM V · Construcción</title>
+<meta name="description" content="Únete a la construcción de DIEM V. Dinos desde dónde nos escuchas y mira quién más se está sumando en el mundo.">
+<meta name="theme-color" content="#DB573C">
+<link rel="icon" href="img/ladrillo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/world.css?v=20261209-2">
+<link rel="modulepreload" href="vendor/three.module.js">
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-sun"></div>
+  <div class="bg-word">CONSTRUCCIÓN</div>
+</div>
+
+<canvas id="globe" aria-label="Mapa del mundo con los países que se están sumando a la construcción. Arrastra para girarlo y toca un país para ver su información."></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="top">
+  <a class="logo" href="./" aria-label="DIEM V, inicio">DIEM&nbsp;V</a>
+  <span class="project mono">/ Construcción</span>
+  <p class="live mono"><i></i><span>En vivo</span> <b id="total">—</b> <span>personas</span><span class="hide-sm">&nbsp;· <b id="countries">—</b> países</span></p>
+</header>
+
+<div class="dock">
+  <button class="chip" id="where" type="button" disabled>
+    <span class="chip-dot"></span>
+    <span class="chip-text"><span class="chip-label mono">Estás en</span><span id="whereText">Buscando…</span></span>
+  </button>
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="search" type="search" placeholder="Busca un país" autocomplete="off" spellcheck="false"
+           role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" aria-label="Busca un país">
+    <kbd class="mono" aria-hidden="true">/</kbd>
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+</div>
+
+<div class="legend mono" aria-hidden="true">
+  <span>Personas por país</span>
+  <div class="legend-bar"><i></i></div>
+  <div class="legend-scale"><span>1</span><span id="legendMax">5.000+</span></div>
+</div>
+<p class="coords mono" id="coords" aria-hidden="true">0.00° N · 0.00° O</p>
+<p class="hint mono" aria-hidden="true">Arrastra para girar · Toca un país</p>
+
+<aside class="panel" id="panel" aria-label="Información del país" inert></aside>
+
+<div class="you-tag mono" id="youTag" aria-hidden="true"></div>
+<div class="tip" id="tip" role="status"></div>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<p class="fallback" id="fallback" hidden>Tu navegador no puede mostrar el mundo en 3D, pero puedes buscar tu país igual.</p>
+
+<script type="module" src="js/main.js?v=20261209-2"></script>
+</body>
+</html>

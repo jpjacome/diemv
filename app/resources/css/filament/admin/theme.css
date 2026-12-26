@@ -1,0 +1,128 @@
+/*
+ * DIEM V admin: the landing's look on Filament. Same rules as resources/css/landing.css:
+ * General Sans 400/700 only, square corners, Gris (#ECECEC) pages, Gris oscuro (#474747) bars and text,
+ * ladrillo (#BB3E18) for the main actions, naranja (#DB573C) for accents, small tracked uppercase labels.
+ * The palette itself (primary, gray) is set in AdminPanelProvider; this file only shapes and types.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@font-face { font-family: "General Sans"; src: url("../../../fonts/GeneralSans-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "General Sans"; src: url("../../../fonts/GeneralSans-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+
+/* the landing has no rounded corners; pills (avatars, toggles, dots) stay round */
+@theme {
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+}
+
+:root {
+    --gris: #ececec;
+    --gris-oscuro: #474747;
+    --ladrillo: #bb3e18;
+    --naranja: #db573c;
+}
+
+/* the landing's small labels: 11px, uppercase, tracked */
+.fi-sidebar-group-label,
+.fi-ta-header-cell,
+.fi-wi-stats-overview-stat-label,
+.fi-breadcrumbs-item-label,
+.fi-fo-field-label-content {
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+.fi-fo-field-label-content { font-weight: 700; }
+
+/* headings: bold and tight, like «Música» and «Sobre DIEM V» */
+.fi-header-heading,
+.fi-simple-header-heading {
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: .95;
+}
+.fi-header-heading { font-size: clamp(34px, 3.4vw, 52px); }
+.fi-header-heading::after {
+    content: "";
+    display: block;
+    width: min(240px, 100%);
+    height: 2px;
+    margin-top: 14px;
+    background: var(--naranja);
+}
+.fi-section-header-heading,
+.fi-wi-chart .fi-section-header-heading { font-weight: 700; letter-spacing: -.02em; }
+.fi-wi-stats-overview-stat-value { font-weight: 700; letter-spacing: -.035em; }
+
+/* ── top bar: one Gris oscuro bar with the wordmark, like the «Únete» card's header ── */
+.fi-topbar {
+    background: var(--gris-oscuro);
+    color: var(--gris);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+.fi-topbar .fi-logo,
+.fi-sidebar-header .fi-logo {
+    font-size: 26px;
+    letter-spacing: -.04em;
+}
+.fi-topbar .fi-logo { color: var(--gris); }
+.fi-topbar .fi-icon-btn { color: var(--gris); }
+.fi-topbar .fi-icon-btn:hover { background: rgb(236 236 236 / .1); }
+.fi-topbar .fi-input-wrp {
+    background: rgb(236 236 236 / .08);
+    --tw-ring-color: rgb(236 236 236 / .18);
+}
+.fi-topbar .fi-input-wrp input { color: var(--gris); }
+.fi-topbar .fi-input-wrp input::placeholder,
+.fi-topbar .fi-input-wrp .fi-icon { color: rgb(236 236 236 / .6); }
+.fi-topbar .fi-input-wrp:focus-within { --tw-ring-color: var(--naranja); }
+.fi-topbar .fi-user-avatar { background: var(--naranja); color: var(--gris-oscuro); }
+
+/* ── sidebar: Gris oscuro text, the current page in ladrillo ── */
+.fi-sidebar-item-btn { padding-block: 9px; }
+.fi-sidebar-item-label { color: var(--gris-oscuro); }
+.fi-sidebar-item-btn > .fi-icon { color: var(--gris-oscuro); opacity: .7; }
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover { background: rgb(71 71 71 / .07); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn:hover { background: var(--ladrillo); }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon { color: var(--gris); opacity: 1; font-weight: 700; }
+.fi-sidebar-item.fi-active .fi-badge { background: var(--gris); color: var(--ladrillo); --tw-ring-color: transparent; }
+.fi-sidebar-group-label { color: rgb(71 71 71 / .65); }
+
+/* ── surfaces: white cards on Gris, a hairline instead of a shadow ── */
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-tabs:not(.fi-contained) {
+    box-shadow: none;
+    --tw-ring-color: rgb(71 71 71 / .14);
+}
+
+/* buttons: bold, and the main one turns Gris oscuro on hover, like «Envía tu audio» */
+.fi-btn { font-weight: 700; box-shadow: none; }
+.fi-btn.fi-color-primary:not(.fi-outlined) { --hover-bg: var(--gris-oscuro); --hover-text: var(--gris); }
+
+/* tabs: the current one gets the brand underline instead of a pale fill */
+.fi-tabs-item.fi-active { box-shadow: inset 0 -2px 0 var(--ladrillo); }
+
+/* inputs: a ladrillo ring when focused */
+.fi-input-wrp:focus-within:not(.fi-disabled) { --tw-ring-color: var(--ladrillo); }
+
+/* ── login: the «Mensajes anónimos» red, a Gris card ── */
+.fi-simple-layout { background: var(--naranja); }
+.fi-simple-main {
+    background: var(--gris);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+.fi-simple-layout .fi-logo { font-size: 34px; letter-spacing: -.045em; color: var(--gris-oscuro); }

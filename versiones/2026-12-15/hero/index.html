@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIEM V · Construcción</title>
+<meta name="description" content="DIEM V · Construcción: un reality, dos EPs y un show en vivo.">
+<meta name="theme-color" content="#ce441f">
+<link rel="icon" href="../world/img/ladrillo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/hero.css?v=20261209-2">
+</head>
+<body class="is-intro">
+
+
+<!-- intro: loading counter + skip -->
+<div class="intro-meta mono" aria-hidden="true">
+  <span>Construyendo</span> <b id="pct">000</b><span>%</span>
+</div>
+<button class="intro-skip mono" id="skip" type="button">Saltar intro →</button>
+
+<!-- ① the hero: background → headline → brick, stacked -->
+<section class="screen" id="inicio">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="top">
+  <nav class="nav nav-left mono" aria-label="Secciones">
+    <a href="#mapa">El mapa</a>
+    <a href="#unete">Únete</a>
+  </nav>
+  <a class="logo" href="#inicio" aria-label="DIEM V · inicio">DIEM V</a>
+  <nav class="nav nav-right mono" aria-label="Más secciones">
+    <a href="#mensajes">Mensajes</a>
+  </nav>
+</header>
+
+<main class="hero">
+  <h1 class="hero-title" aria-label="Construcción"></h1>
+  <div class="hero-foot">
+    <div class="hero-live" id="heroLive">
+      <p class="live-label mono"><i></i>En vivo</p>
+      <p class="live-total"><b id="heroTotal">—</b> personas en <b id="heroCountries">—</b> países</p>
+      <p class="live-you mono">Estás en <b id="heroWhere">…</b></p>
+    </div>
+    <a class="hero-cta" href="#unete">Únete a la construcción <span aria-hidden="true">→</span></a>
+  </div>
+  <a class="scroll-cue mono" href="#mapa">Explora el mapa ↓</a>
+</main>
+
+<!-- the brick floats in front of the headline; clicks pass through to the page -->
+<canvas id="scene" aria-hidden="true"></canvas>
+</section>
+
+<!-- ② the map: the globe prototype, embedded (in Laravel it becomes part of this page) -->
+<section class="map" id="mapa" aria-label="El mapa">
+  <iframe src="../world/?embed&v=20261209-2" title="El mapa: quién se está sumando a la construcción en el mundo" loading="lazy"></iframe>
+</section>
+
+<script type="module" src="js/hero.js?v=20261209-2"></script>
+</body>
+</html>

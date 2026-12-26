@@ -1,0 +1,20 @@
+/* The plain pages (privacy, unsubscribe): Gris with Gris oscuro, the brand's type, one column. */
+@font-face { font-family: "General Sans"; src: url("../fonts/GeneralSans-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "General Sans"; src: url("../fonts/GeneralSans-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+
+:root { --gris: #ECECEC; --gris-oscuro: #474747; --ladrillo: #BB3E18; --naranja: #DB573C; --pad: clamp(18px, 3vw, 44px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--gris); color: var(--gris-oscuro); font-family: "General Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--ladrillo); }
+.page-top { display: flex; justify-content: space-between; align-items: center; padding: var(--pad); }
+.page-logo { font-weight: 700; font-size: 26px; letter-spacing: -.04em; text-decoration: none; }
+.page-back { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+.page { max-width: 720px; margin: 0 auto; padding: clamp(24px, 6vh, 72px) var(--pad) 96px; }
+.page h1 { font-weight: 700; font-size: clamp(40px, 6vw, 72px); line-height: .95; letter-spacing: -.045em; margin-bottom: 28px; }
+.page h2 { font-weight: 700; font-size: 22px; letter-spacing: -.02em; margin: 36px 0 10px; padding-top: 14px; border-top: 1px solid var(--naranja); }
+.page p, .page li { margin-bottom: 12px; }
+.page ul { padding-left: 1.2em; }
+.page-note { font-size: 13px; opacity: .7; margin-top: 40px; }
+.btn { display: inline-block; margin-top: 18px; padding: 15px 22px; background: var(--ladrillo); color: var(--gris); font-weight: 700; text-decoration: none; }
+.btn:hover { background: var(--gris-oscuro); color: var(--gris); }
